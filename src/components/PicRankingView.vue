@@ -113,7 +113,7 @@ const trendChartOptions = {
           :key="`m-${row.pic}`"
           class="card-interactive rounded-xl p-3.5 ring-1"
           :class="
-            povInfo.mode === 'pic' && povInfo.pic === row.pic
+            povInfo.mode === 'krani' && povInfo.pic === row.pic
               ? 'bg-[#e6f3ec] ring-[#245447]/40'
               : idx === 0
               ? 'bg-[#fcfaf2] ring-[#ead38e]'
@@ -138,7 +138,7 @@ const trendChartOptions = {
               </span>
               <span class="text-sm font-bold text-[#172b24]">{{ row.pic }}</span>
               <span
-                v-if="povInfo.mode === 'pic' && povInfo.pic === row.pic"
+                v-if="povInfo.mode === 'krani' && povInfo.pic === row.pic"
                 class="rounded-full bg-[#245447] px-2 py-0.5 text-[10px] font-bold text-white"
               >
                 POV Aktif
@@ -201,7 +201,7 @@ const trendChartOptions = {
               :key="row.pic"
               class="hover:bg-[#f6faf8]"
               :class="
-                povInfo.mode === 'pic' && povInfo.pic === row.pic
+                povInfo.mode === 'krani' && povInfo.pic === row.pic
                   ? 'bg-[#e6f3ec] ring-1 ring-inset ring-[#245447]/35'
                   : idx === 0
                   ? 'bg-[#fcfaf2]'
@@ -229,7 +229,7 @@ const trendChartOptions = {
                   <Award v-if="idx === 0" class="h-4 w-4 text-[#c89b3c]" />
                   <span>{{ row.pic }}</span>
                   <span
-                    v-if="povInfo.mode === 'pic' && povInfo.pic === row.pic"
+                    v-if="povInfo.mode === 'krani' && povInfo.pic === row.pic"
                     class="rounded-full bg-[#245447] px-2 py-0.5 text-[10px] font-bold text-white"
                   >
                     POV Aktif

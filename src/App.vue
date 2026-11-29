@@ -25,7 +25,6 @@ const {
   metrics,
   ranking,
   distinctPics,
-  distinctCategories,
   availableDeadlineMonths,
   setPov,
   createTask,
@@ -195,7 +194,6 @@ async function handleImportJson(file) {
               :tasks="scopedTasks"
               :reference-today-str="referenceTodayStr"
               :distinct-pics="distinctPics"
-              :distinct-categories="distinctCategories"
               :attachments-by-id="attachmentsById"
               :pov-info="povInfo"
               @toggle-complete="toggleCompleteCheckbox"

@@ -39,14 +39,19 @@ const tabs = [
   { id: 'guide', label: 'Data & Panduan', icon: BookOpen },
 ];
 
-const selectedPovValue = computed(() =>
-  props.povMode === 'pic' ? `pic:${props.povInfo.pic}` : props.povMode
-);
+const selectedPovValue = computed(() => {
+  if (props.povMode === 'krani') {
+    return props.povInfo.pic ? `krani:${props.povInfo.pic}` : 'krani';
+  }
+  return props.povMode;
+});
 
 function onPovSelect(event) {
   const val = event.target.value;
-  if (val.startsWith('pic:')) {
-    emit('changePov', 'pic', val.slice(4));
+  if (val === 'krani') {
+    emit('changePov', 'krani', '');
+  } else if (val.startsWith('krani:')) {
+    emit('changePov', 'krani', val.slice(6));
   } else {
     emit('changePov', val, '');
   }
@@ -85,18 +90,19 @@ function onPovSelect(event) {
               aria-label="Pilih POV Akun"
               class="min-w-0 flex-1 truncate bg-transparent pr-1 text-xs font-bold text-white outline-none cursor-pointer"
             >
-              <optgroup label="Manajemen & Koordinator" class="bg-[#173c31] text-white">
-                <option value="apk" class="bg-white text-[#172b24]">APK / Asisten (Semua · Penuh)</option>
-                <option value="manajer" class="bg-white text-[#172b24]">Manajer (Monitoring Read-Only)</option>
+              <optgroup label="Peran Utama" class="bg-[#173c31] text-white">
+                <option value="apk" class="bg-white text-[#172b24]">APK / Asisten (All Access)</option>
+                <option value="manajer" class="bg-white text-[#172b24]">Manajer (View Only)</option>
+                <option value="krani" class="bg-white text-[#172b24]">Krani (Semua Tugas)</option>
               </optgroup>
-              <optgroup label="Akun PIC Personalia/SDM" class="bg-[#173c31] text-white">
+              <optgroup label="Akun Krani / PIC SDM" class="bg-[#173c31] text-white">
                 <option
                   v-for="pic in distinctPics"
                   :key="pic"
-                  :value="`pic:${pic}`"
+                  :value="`krani:${pic}`"
                   class="bg-white text-[#172b24]"
                 >
-                  PIC · {{ pic }}
+                  Krani · {{ pic }}
                 </option>
               </optgroup>
             </select>
@@ -117,7 +123,7 @@ function onPovSelect(event) {
           <button
             type="button"
             @click="emit('exportExcel')"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-white/12 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-white/12 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 active:scale-95 cursor-pointer"
           >
             <Download class="h-3.5 w-3.5" />
             <span>Export Excel</span>
@@ -127,7 +133,7 @@ function onPovSelect(event) {
             v-if="povInfo.canCreateTask"
             type="button"
             @click="emit('openCreate')"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#c89b3c] px-3.5 py-2 text-xs font-bold text-[#152d25] shadow-sm transition hover:bg-[#d8ab4c] cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#c89b3c] px-3.5 py-2 text-xs font-bold text-[#152d25] shadow-sm transition hover:bg-[#d8ab4c] active:scale-95 cursor-pointer"
           >
             <Plus class="h-4 w-4" />
             <span>Tambah Tugas</span>
@@ -142,7 +148,7 @@ function onPovSelect(event) {
             :key="tab.id"
             type="button"
             @click="emit('update:activeTab', tab.id)"
-            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-95 cursor-pointer"
             :class="
               activeTab === tab.id
                 ? 'bg-white text-[#173c31] shadow-sm'
@@ -162,9 +168,9 @@ function onPovSelect(event) {
         </div>
 
         <div class="flex items-center gap-1.5 text-[11px] text-[#dcebe4]">
-          <Shield v-if="povInfo.mode === 'apk'" class="h-3.5 w-3.5 text-[#86e0be]" />
-          <Eye v-else-if="povInfo.mode === 'manajer'" class="h-3.5 w-3.5 text-[#f3d996]" />
-          <UserCheck v-else class="h-3.5 w-3.5 text-[#86e0be]" />
+          <Shield v-if="povInfo.mode === 'apk'" class="h-3.5 w-3.5 shrink-0 text-[#86e0be]" />
+          <Eye v-else-if="povInfo.mode === 'manajer'" class="h-3.5 w-3.5 shrink-0 text-[#f3d996]" />
+          <UserCheck v-else class="h-3.5 w-3.5 shrink-0 text-[#86e0be]" />
           <span><strong>{{ povInfo.label }}</strong> — {{ povInfo.description }}</span>
         </div>
       </nav>
@@ -196,22 +202,34 @@ function onPovSelect(event) {
               : 'bg-white/10 text-[#dcebe4] hover:bg-white/20'
           "
         >
-          Manajer
+          Manajer (View)
+        </button>
+        <button
+          type="button"
+          @click="emit('changePov', 'krani', '')"
+          class="shrink-0 rounded-full px-2.5 py-0.5 font-semibold transition cursor-pointer"
+          :class="
+            povMode === 'krani' && !povInfo.pic
+              ? 'bg-[#c89b3c] text-[#152d25]'
+              : 'bg-white/10 text-[#dcebe4] hover:bg-white/20'
+          "
+        >
+          Krani (Semua)
         </button>
         <span class="mx-1 shrink-0 text-white/25">|</span>
         <button
           v-for="pic in distinctPics"
           :key="pic"
           type="button"
-          @click="emit('changePov', 'pic', pic)"
+          @click="emit('changePov', 'krani', pic)"
           class="shrink-0 rounded-full px-2.5 py-0.5 font-medium transition cursor-pointer"
           :class="
-            povMode === 'pic' && povInfo.pic === pic
+            povMode === 'krani' && povInfo.pic === pic
               ? 'bg-white text-[#16372e] font-bold shadow-xs'
               : 'bg-white/8 text-[#cfe3da] hover:bg-white/18'
           "
         >
-          {{ pic }}
+          Krani · {{ pic }}
         </button>
       </div>
     </div>

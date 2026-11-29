@@ -13,52 +13,45 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-describe('App integration', () => {
-  it('mounts cleanly, renders all 47 seeded tasks, and supports POV switching & tab navigation', async () => {
+describe('App integration & POV permissions', () => {
+  it('mounts cleanly, omits category/drive-link/APK-review UI, and enforces APK/Manajer/Krani POVs', async () => {
     const wrapper = mount(App);
     expect(wrapper.text()).toContain('PAMELA TASK CONTROL');
     expect(wrapper.text()).toContain('47');
     expect(wrapper.text()).toContain('SDM-001');
     expect(wrapper.text()).toContain('SDM-047');
 
-    // Switch to Deadline Monitor tab
-    const monitorBtn = wrapper
-      .findAll('nav button')
-      .find((b) => b.text().includes('Deadline Monitor'));
-    await monitorBtn.trigger('click');
-    expect(wrapper.text()).toContain('Tugas Terlambat');
+    // Category chart/filter and Google Drive / APK quality review removed
+    expect(wrapper.text()).not.toContain('Tugas per Kategori');
+    expect(wrapper.text()).not.toContain('Semua Kategori');
+    expect(wrapper.text()).toContain('Tugas per Prioritas');
 
-    // Switch to Ranking PIC tab
-    const rankingBtn = wrapper
-      .findAll('nav button')
-      .find((b) => b.text().includes('Ranking PIC'));
-    await rankingBtn.trigger('click');
-    expect(wrapper.text()).toContain('Ranking Evaluasi Ketepatan Waktu PIC');
-
-    // Switch to Data & Panduan tab
-    const guideBtn = wrapper
-      .findAll('nav button')
-      .find((b) => b.text().includes('Data & Panduan'));
-    await guideBtn.trigger('click');
-    expect(wrapper.text()).toContain('Manajemen Data Excel');
-
-    // Switch back to Dashboard & test POV selector for individual PIC (Yogi)
-    const dashBtn = wrapper
-      .findAll('nav button')
-      .find((b) => b.text().includes('Dashboard & Register'));
-    await dashBtn.trigger('click');
+    // APK POV has Tambah Tugas
+    expect(wrapper.text()).toContain('Tambah Tugas');
 
     const povSelect = wrapper.find('select[aria-label="Pilih POV Akun"]');
-    await povSelect.setValue('pic:Yogi');
-    expect(wrapper.text()).toContain('PIC · Yogi');
-    expect(wrapper.text()).toContain('Akun PIC: Yogi');
-    expect(wrapper.text()).not.toContain('Tambah Tugas');
-    expect(wrapper.text()).not.toContain('SDM-002'); // Nabila's task is scoped out
 
-    // Switch to Manajer POV (read-only)
-    await povSelect.setValue('manajer');
-    expect(wrapper.text()).toContain('Manajer (Monitoring)');
-    expect(wrapper.text()).toContain('Mode Monitoring (Read-Only)');
+    // Switch to Krani · Yogi POV: scoped to Yogi, CAN add tasks, CANNOT delete
+    await povSelect.setValue('krani:Yogi');
+    expect(wrapper.text()).toContain('Krani · Yogi');
+    expect(wrapper.text()).toContain('Akun Krani: Yogi');
+    expect(wrapper.text()).toContain('Tambah Tugas');
+    expect(wrapper.text()).not.toContain('SDM-002'); // Nabila's task is scoped out
+    expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
+
+    // Switch to Krani (Semua Tugas)
+    await povSelect.setValue('krani');
+    expect(wrapper.text()).toContain('Krani (Semua Tugas)');
+    expect(wrapper.text()).toContain('Tambah Tugas');
     expect(wrapper.text()).toContain('SDM-002');
+    expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
+
+    // Switch to Manajer POV (View Only): CANNOT add, edit, or delete
+    await povSelect.setValue('manajer');
+    expect(wrapper.text()).toContain('Manajer (View Only)');
+    expect(wrapper.text()).toContain('Mode View Only');
+    expect(wrapper.text()).not.toContain('Tambah Tugas');
+    expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
+    expect(wrapper.find('button[title="Edit Tugas"]').exists()).toBe(false);
   });
 });

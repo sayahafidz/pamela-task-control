@@ -4,7 +4,6 @@ import {
   Search,
   Upload,
   Paperclip,
-  ExternalLink,
   Pencil,
   Trash2,
   History,
@@ -17,7 +16,6 @@ const props = defineProps({
   tasks: { type: Array, required: true },
   referenceTodayStr: { type: String, required: true },
   distinctPics: { type: Array, required: true },
-  distinctCategories: { type: Array, required: true },
   attachmentsById: { type: Object, required: true },
   quickFilter: { type: String, default: 'all' },
   povInfo: { type: Object, required: true },
@@ -40,7 +38,6 @@ const filterPic = ref('');
 const filterStatus = ref('');
 const filterSource = ref('');
 const filterPriority = ref('');
-const filterCategory = ref('');
 
 const quickFilterOptions = [
   { id: 'all', label: 'Semua' },
@@ -66,7 +63,6 @@ const filteredTasks = computed(() => {
     if (filterStatus.value && task.status !== filterStatus.value) return false;
     if (filterSource.value && task.source !== filterSource.value) return false;
     if (filterPriority.value && task.priority !== filterPriority.value) return false;
-    if (filterCategory.value && task.category !== filterCategory.value) return false;
 
     if (q) {
       const hay = [
@@ -75,7 +71,7 @@ const filteredTasks = computed(() => {
         (task.pics || []).join(' '),
         task.notes,
         task.source,
-        task.category,
+        task.priority,
       ]
         .join(' ')
         .toLowerCase();
@@ -91,7 +87,6 @@ function resetFilters() {
   filterStatus.value = '';
   filterSource.value = '';
   filterPriority.value = '';
-  filterCategory.value = '';
   emit('update:quickFilter', 'all');
 }
 
@@ -176,9 +171,9 @@ function triggerRowUpload(taskId, event) {
           <p class="mt-0.5 text-xs text-[#5b6f67]">
             Menampilkan <strong class="tabular-nums text-[#245447]">{{ filteredTasks.length }}</strong> dari
             <strong class="tabular-nums">{{ tasks.length }}</strong> tugas
-            <span v-if="povInfo.isReadOnly"> · Mode Monitoring (Read-Only)</span>
-            <span v-else-if="povInfo.mode === 'pic'"> · Edit status, kendala &amp; lampiran tugas Anda</span>
-            <span v-else> · Ubah status, prioritas, atau unggah lampiran langsung pada baris.</span>
+            <span v-if="povInfo.isReadOnly"> · Mode View Only (hanya lihat data)</span>
+            <span v-else-if="povInfo.mode === 'krani'"> · Dapat tambah tugas, atur progres &amp; upload dokumen</span>
+            <span v-else> · All access: tambah, edit, atur status/prioritas, upload dokumen &amp; hapus</span>
           </p>
         </div>
 
@@ -212,7 +207,7 @@ function triggerRowUpload(taskId, event) {
         </div>
 
         <select
-          v-if="povInfo.mode !== 'pic'"
+          v-if="!povInfo.pic"
           v-model="filterPic"
           class="rounded-xl border border-[#d4e0da] bg-white px-2.5 py-2 text-xs text-[#172b24] outline-none focus:border-[#245447]"
           aria-label="Filter PIC"
@@ -224,7 +219,7 @@ function triggerRowUpload(taskId, event) {
           v-else
           class="flex items-center rounded-xl border border-[#cde0d7] bg-[#f3f8f5] px-3 py-2 text-xs font-semibold text-[#1f5442]"
         >
-          Akun PIC: {{ povInfo.pic }}
+          Akun Krani: {{ povInfo.pic }}
         </div>
 
         <select
@@ -237,12 +232,12 @@ function triggerRowUpload(taskId, event) {
         </select>
 
         <select
-          v-model="filterCategory"
+          v-model="filterPriority"
           class="rounded-xl border border-[#d4e0da] bg-white px-2.5 py-2 text-xs text-[#172b24] outline-none focus:border-[#245447]"
-          aria-label="Filter Kategori"
+          aria-label="Filter Prioritas"
         >
-          <option value="">Semua Kategori</option>
-          <option v-for="cat in distinctCategories" :key="cat" :value="cat">{{ cat }}</option>
+          <option value="">Semua Prioritas</option>
+          <option v-for="pr in TASK_PRIORITIES" :key="pr" :value="pr">{{ pr }}</option>
         </select>
 
         <div class="flex gap-1.5">
@@ -258,7 +253,7 @@ function triggerRowUpload(taskId, event) {
             type="button"
             @click="resetFilters"
             title="Reset semua filter"
-            class="inline-flex shrink-0 items-center justify-center rounded-xl border border-[#d4e0da] bg-[#f4f8f6] px-2.5 text-[#375449] hover:bg-[#e7f0eb] cursor-pointer"
+            class="inline-flex shrink-0 items-center justify-center rounded-xl border border-[#d4e0da] bg-[#f4f8f6] px-2.5 text-[#375449] hover:bg-[#e7f0eb] active:scale-95 cursor-pointer"
           >
             <RotateCcw class="h-3.5 w-3.5" />
           </button>
@@ -322,7 +317,6 @@ function triggerRowUpload(taskId, event) {
           >
             {{ pic }}
           </span>
-          <span class="rounded-md bg-[#eef4f1] px-2 py-0.5 text-[#3b574c]">{{ task.category }}</span>
           <span class="text-[#5e736b]">· {{ task.source }}</span>
         </div>
 
@@ -353,7 +347,7 @@ function triggerRowUpload(taskId, event) {
 
           <div class="flex items-center gap-1">
             <label
-              v-if="povInfo.canUpdateProgress"
+              v-if="povInfo.canUploadDocument"
               class="inline-flex items-center gap-1 rounded-lg border border-[#cadad3] bg-[#f4f9f6] px-2.5 py-1.5 text-[11px] font-semibold text-[#245447] cursor-pointer"
             >
               <Upload class="h-3.5 w-3.5" />
@@ -373,7 +367,7 @@ function triggerRowUpload(taskId, event) {
               type="button"
               @click="emit('editTask', task)"
               class="rounded-lg p-1.5 text-[#245447] ring-1 ring-[#dce6e0]"
-              aria-label="Edit tugas"
+              :aria-label="povInfo.canEditFullTask ? 'Edit tugas' : 'Atur progres tugas'"
             >
               <Pencil class="h-3.5 w-3.5" />
             </button>
@@ -390,7 +384,7 @@ function triggerRowUpload(taskId, event) {
         </div>
 
         <div
-          v-if="(task.attachmentIds || []).length > 0 || (task.links || []).length > 0"
+          v-if="(task.attachmentIds || []).length > 0"
           class="flex flex-wrap gap-2 pt-0.5"
         >
           <button
@@ -401,19 +395,8 @@ function triggerRowUpload(taskId, event) {
             class="inline-flex items-center gap-1 rounded-md bg-[#e5f1ec] px-2 py-1 text-[11px] font-medium text-[#1c5944]"
           >
             <Paperclip class="h-3 w-3" />
-            <span class="max-w-[160px] truncate">{{ attachmentsById[attId]?.name || 'Lampiran' }}</span>
+            <span class="max-w-[160px] truncate">{{ attachmentsById[attId]?.name || 'Dokumen' }}</span>
           </button>
-          <a
-            v-for="(link, idx) in task.links || []"
-            :key="idx"
-            :href="link"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 rounded-md bg-[#eef4ff] px-2 py-1 text-[11px] font-medium text-[#2f6db5]"
-          >
-            <ExternalLink class="h-3 w-3" />
-            <span>Link {{ idx + 1 }}</span>
-          </a>
         </div>
       </div>
 
@@ -424,20 +407,19 @@ function triggerRowUpload(taskId, event) {
 
     <!-- Dense Desktop Table (>= md) -->
     <div class="table-scroll hidden overflow-x-auto md:block">
-      <table class="w-full min-w-[1160px] border-collapse text-left text-xs">
+      <table class="w-full min-w-[1060px] border-collapse text-left text-xs">
         <thead>
           <tr class="bg-[#245447] text-white">
             <th class="w-10 px-3 py-2.5 text-center font-semibold">Selesai</th>
-            <th class="w-24 px-3 py-2.5 font-semibold">ID</th>
-            <th class="min-w-[270px] px-3 py-2.5 font-semibold">Nama Tugas &amp; Keterangan</th>
-            <th class="w-36 px-3 py-2.5 font-semibold">Kategori</th>
+            <th class="w-28 px-3 py-2.5 font-semibold">ID &amp; Sumber</th>
+            <th class="min-w-[290px] px-3 py-2.5 font-semibold">Nama Tugas &amp; Kendala</th>
             <th class="w-24 px-3 py-2.5 font-semibold">Prioritas</th>
             <th class="w-36 px-3 py-2.5 font-semibold">PIC</th>
             <th class="w-28 px-3 py-2.5 font-semibold">Deadline</th>
             <th class="w-24 px-3 py-2.5 font-semibold">Sisa Hari</th>
             <th class="w-40 px-3 py-2.5 font-semibold">Status</th>
             <th class="w-28 px-3 py-2.5 font-semibold">Tgl. Selesai</th>
-            <th class="w-44 px-3 py-2.5 font-semibold">Lampiran / Bukti</th>
+            <th class="w-44 px-3 py-2.5 font-semibold">Dokumen</th>
             <th class="w-28 px-3 py-2.5 text-right font-semibold">Aksi</th>
           </tr>
         </thead>
@@ -476,12 +458,6 @@ function triggerRowUpload(taskId, event) {
               <p v-if="task.notes" class="mt-1 text-[11px] leading-snug text-[#5b6f67]">
                 {{ task.notes }}
               </p>
-            </td>
-
-            <td class="px-3 py-2.5 align-top">
-              <span class="inline-block rounded-md bg-[#eef4f1] px-2 py-1 text-[11px] font-medium text-[#2c4a3f]">
-                {{ task.category || 'Administrasi SDM' }}
-              </span>
             </td>
 
             <td class="px-3 py-2.5 align-top">
@@ -546,7 +522,7 @@ function triggerRowUpload(taskId, event) {
             <td class="px-3 py-2.5 align-top">
               <div class="flex flex-col gap-1">
                 <label
-                  v-if="povInfo.canUpdateProgress"
+                  v-if="povInfo.canUploadDocument"
                   class="inline-flex w-fit items-center gap-1 rounded-lg border border-[#cadad3] bg-[#f4f9f6] px-2 py-1 text-[11px] font-semibold text-[#245447] transition hover:bg-[#e5f1ec] cursor-pointer"
                 >
                   <Upload class="h-3 w-3" />
@@ -566,20 +542,15 @@ function triggerRowUpload(taskId, event) {
                   class="inline-flex items-center gap-1 text-left text-[11px] font-medium text-[#1c5944] hover:underline cursor-pointer"
                 >
                   <Paperclip class="h-3 w-3 shrink-0" />
-                  <span class="max-w-[140px] truncate">{{ attachmentsById[attId]?.name || 'Lampiran' }}</span>
+                  <span class="max-w-[140px] truncate">{{ attachmentsById[attId]?.name || 'Dokumen' }}</span>
                 </button>
 
-                <a
-                  v-for="(link, idx) in task.links || []"
-                  :key="idx"
-                  :href="link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-[11px] font-medium text-[#2f6db5] hover:underline"
+                <span
+                  v-if="!povInfo.canUploadDocument && (task.attachmentIds || []).length === 0"
+                  class="text-[#8a9b94]"
                 >
-                  <ExternalLink class="h-3 w-3 shrink-0" />
-                  <span class="max-w-[130px] truncate">Link {{ idx + 1 }}</span>
-                </a>
+                  —
+                </span>
               </div>
             </td>
 
@@ -597,7 +568,7 @@ function triggerRowUpload(taskId, event) {
                   v-if="povInfo.canUpdateProgress"
                   type="button"
                   @click="emit('editTask', task)"
-                  :title="povInfo.canEditFullTask ? 'Edit Tugas' : 'Update Progres & Kendala'"
+                  :title="povInfo.canEditFullTask ? 'Edit Tugas' : 'Atur Progres & Upload Dokumen'"
                   class="rounded-lg p-1.5 text-[#245447] transition hover:bg-[#e4efe9] cursor-pointer"
                 >
                   <Pencil class="h-3.5 w-3.5" />
@@ -616,7 +587,7 @@ function triggerRowUpload(taskId, event) {
           </tr>
 
           <tr v-if="filteredTasks.length === 0">
-            <td colspan="12" class="px-6 py-10 text-center text-sm text-[#61766e]">
+            <td colspan="11" class="px-6 py-10 text-center text-sm text-[#61766e]">
               Tidak ada tugas yang cocok dengan filter saat ini.
             </td>
           </tr>

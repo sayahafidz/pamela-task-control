@@ -18,17 +18,6 @@ export const TASK_SOURCES = [
 
 export const TASK_PRIORITIES = ['Urgent', 'High', 'Med', 'Low'];
 
-export const TASK_CATEGORIES = [
-  'Administrasi SDM',
-  'Payroll & Pajak',
-  'PKWT & Rekrutmen',
-  'Pengembangan SDM',
-  'Audit & Kepatuhan',
-  'K3 & Lingkungan',
-  'Aset & Legal',
-  'Hubungan Industrial',
-];
-
 /**
  * Generate next unique SDM-NNN ID safely using max existing numeric suffix + 1.
  */
@@ -74,7 +63,6 @@ export function computeDashboardMetrics(tasks, referenceTodayStr) {
   };
 
   const assigneeMap = new Map();
-  const categoryMap = new Map();
   const weeklyMap = new Map();
 
   let totalTasks = 0;
@@ -140,10 +128,6 @@ export function computeDashboardMetrics(tasks, referenceTodayStr) {
     for (const pic of pics) {
       assigneeMap.set(pic, (assigneeMap.get(pic) || 0) + 1);
     }
-
-    // Category count
-    const cat = task.category || 'Administrasi SDM';
-    categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
   }
 
   const completedCount = statusCounts.Selesai;
@@ -155,14 +139,6 @@ export function computeDashboardMetrics(tasks, referenceTodayStr) {
   const byAssignee = Array.from(assigneeMap.entries())
     .map(([pic, count]) => ({ pic, count }))
     .sort((a, b) => b.count - a.count || a.pic.localeCompare(b.pic));
-
-  const byCategory = Array.from(categoryMap.entries())
-    .map(([category, count]) => ({
-      category,
-      count,
-      percent: totalTasks > 0 ? Math.round((count / totalTasks) * 1000) / 10 : 0,
-    }))
-    .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
 
   const weeklyTrend = Array.from(weeklyMap.values()).sort((a, b) => a.week.localeCompare(b.week));
 
@@ -183,7 +159,6 @@ export function computeDashboardMetrics(tasks, referenceTodayStr) {
     onTimeRatePercent,
     completionRatePercent,
     byAssignee,
-    byCategory,
     weeklyTrend,
   };
 }

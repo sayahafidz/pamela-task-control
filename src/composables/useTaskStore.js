@@ -5,7 +5,6 @@ import {
   getJakartaTimestamp,
 } from '../utils/dateUtils.js';
 import {
-  TASK_CATEGORIES,
   TASK_PRIORITIES,
   TASK_SOURCES,
   TASK_STATUSES,
@@ -14,7 +13,6 @@ import {
   generateNextTaskId,
 } from '../utils/kpiEngine.js';
 import {
-  sanitizeHttpUrl,
   validateUploadFile,
 } from '../utils/security.js';
 import {
@@ -36,8 +34,9 @@ const persisted = typeof window !== 'undefined' ? loadPersistedState() : null;
 
 const tasks = ref(persisted?.tasks?.length ? persisted.tasks : cloneSeedTasks());
 const referenceTodayStr = ref(persisted?.referenceTodayStr || getJakartaDateStr());
-const povMode = ref(persisted?.povMode || 'apk'); // 'apk' | 'manajer' | 'pic'
-const povPic = ref(persisted?.povPic || 'Sutrisman');
+const rawMode = persisted?.povMode || 'apk';
+const povMode = ref(rawMode === 'pic' ? 'krani' : rawMode); // 'apk' | 'manajer' | 'krani'
+const povPic = ref(persisted?.povPic || ''); // '' = semua tugas krani, atau nama PIC spesifik
 const rankingMonth = ref('');
 const attachmentsById = reactive({});
 const toasts = ref([]);
@@ -98,28 +97,31 @@ export function useTaskStore() {
       return {
         mode: 'manajer',
         pic: '',
-        label: 'Manajer (Monitoring)',
-        description: 'Tampilan eksekutif seluruh SDM (read-only: monitoring KPI, keterlambatan, dan ranking PIC).',
+        label: 'Manajer (View Only)',
+        description: 'Hanya melihat dashboard KPI, daftar tugas, deadline monitor, dan ranking PIC (tanpa ubah/hapus data).',
         canCreateTask: false,
         canEditFullTask: false,
         canUpdateProgress: false,
+        canUploadDocument: false,
         canDeleteTask: false,
         canManageData: false,
         isReadOnly: true,
       };
     }
-    if (povMode.value === 'pic') {
-      const activePic = distinctPics.value.includes(povPic.value)
-        ? povPic.value
-        : distinctPics.value[0] || '';
+    if (povMode.value === 'krani') {
+      const activePic =
+        povPic.value && distinctPics.value.includes(povPic.value) ? povPic.value : '';
       return {
-        mode: 'pic',
+        mode: 'krani',
         pic: activePic,
-        label: `PIC · ${activePic}`,
-        description: `Menampilkan tugas milik ${activePic}. Dapat memperbarui status, kendala, dan bukti lampiran (deadline & hapus tugas dikunci).`,
-        canCreateTask: false,
+        label: activePic ? `Krani · ${activePic}` : 'Krani (Semua Tugas)',
+        description: activePic
+          ? `Akun Krani ${activePic}: dapat menambah tugas, mengatur progres, dan mengunggah dokumen.`
+          : 'Akses Krani: dapat menambah tugas baru, mengatur progres pekerjaan, dan mengunggah dokumen.',
+        canCreateTask: true,
         canEditFullTask: false,
         canUpdateProgress: true,
+        canUploadDocument: true,
         canDeleteTask: false,
         canManageData: false,
         isReadOnly: false,
@@ -128,11 +130,12 @@ export function useTaskStore() {
     return {
       mode: 'apk',
       pic: '',
-      label: 'APK / Asisten (Koordinator)',
-      description: 'Akses penuh seluruh SDM: tambah/edit/hapus tugas, tetapkan PIC & deadline, review bukti, dan kelola data.',
+      label: 'APK / Asisten (All Access)',
+      description: 'Akses penuh: menambah, mengedit seluruh detail tugas, menghapus, memonitor KPI, dan mengelola data.',
       canCreateTask: true,
       canEditFullTask: true,
       canUpdateProgress: true,
+      canUploadDocument: true,
       canDeleteTask: true,
       canManageData: true,
       isReadOnly: false,
@@ -140,7 +143,7 @@ export function useTaskStore() {
   });
 
   const scopedTasks = computed(() => {
-    if (povInfo.value.mode === 'pic' && povInfo.value.pic) {
+    if (povInfo.value.mode === 'krani' && povInfo.value.pic) {
       return tasks.value.filter((t) => (t.pics || []).includes(povInfo.value.pic));
     }
     return tasks.value;
@@ -155,14 +158,6 @@ export function useTaskStore() {
       monthFilter: rankingMonth.value,
     })
   );
-
-  const distinctCategories = computed(() => {
-    const set = new Set(TASK_CATEGORIES);
-    for (const t of tasks.value) {
-      if (t.category) set.add(t.category);
-    }
-    return Array.from(set);
-  });
 
   const availableDeadlineMonths = computed(() => {
     const set = new Set();
@@ -184,50 +179,38 @@ export function useTaskStore() {
       .filter(Boolean);
   }
 
-  function normalizeLinks(linksInput) {
-    const arr = Array.isArray(linksInput)
-      ? linksInput
-      : String(linksInput || '').split(/\r?\n/);
-    const valid = [];
-    for (const item of arr) {
-      const safe = sanitizeHttpUrl(item);
-      if (safe) valid.push(safe);
-    }
-    return valid;
-  }
-
   function setPov(mode, picName = '') {
-    if (mode === 'pic') {
-      povMode.value = 'pic';
-      if (picName) {
-        povPic.value = picName;
-      } else if (!povPic.value && distinctPics.value.length > 0) {
-        povPic.value = distinctPics.value[0];
-      }
-      pushToast(`Beralih ke POV: PIC ${povPic.value}`, 'info');
+    if (mode === 'krani' || mode === 'pic') {
+      povMode.value = 'krani';
+      povPic.value = picName || '';
+      pushToast(
+        povPic.value ? `Beralih ke POV: Krani · ${povPic.value}` : 'Beralih ke POV: Krani (Semua Tugas)',
+        'info'
+      );
       return;
     }
     povMode.value = mode === 'manajer' ? 'manajer' : 'apk';
+    povPic.value = '';
     pushToast(
-      `Beralih ke POV: ${povMode.value === 'manajer' ? 'Manajer (Monitoring)' : 'APK / Asisten (Koordinator)'}`,
+      `Beralih ke POV: ${povMode.value === 'manajer' ? 'Manajer (View Only)' : 'APK / Asisten (All Access)'}`,
       'info'
     );
   }
 
   function assertCanModifyTask(task) {
     if (povInfo.value.isReadOnly) {
-      throw new Error('Mode Manajer bersifat monitoring (read-only). Ganti ke POV APK atau PIC untuk mengubah data.');
+      throw new Error('Mode Manajer hanya dapat melihat data (View Only).');
     }
-    if (povInfo.value.mode === 'pic') {
+    if (povInfo.value.mode === 'krani' && povInfo.value.pic) {
       if (!(task.pics || []).includes(povInfo.value.pic)) {
-        throw new Error(`POV PIC ${povInfo.value.pic} tidak diizinkan mengubah tugas milik PIC lain.`);
+        throw new Error(`Akun Krani ${povInfo.value.pic} tidak dapat mengubah tugas milik PIC lain.`);
       }
     }
   }
 
   function createTask(payload) {
     if (!povInfo.value.canCreateTask) {
-      throw new Error('Hanya POV APK / Asisten yang dapat menambah tugas baru.');
+      throw new Error('Mode Manajer hanya dapat melihat data dan tidak dapat menambah tugas.');
     }
     const name = String(payload.name || '').trim();
     const pics = normalizePics(payload.pics);
@@ -240,7 +223,6 @@ export function useTaskStore() {
     const status = TASK_STATUSES.includes(payload.status) ? payload.status : 'Belum Mulai';
     const source = TASK_SOURCES.includes(payload.source) ? payload.source : 'Lainnya';
     const priority = TASK_PRIORITIES.includes(payload.priority) ? payload.priority : 'Med';
-    const category = String(payload.category || 'Administrasi SDM').trim() || 'Administrasi SDM';
     const completedDate =
       status === 'Selesai'
         ? String(payload.completedDate || referenceTodayStr.value).trim()
@@ -252,16 +234,13 @@ export function useTaskStore() {
       name,
       pics,
       source,
-      category,
       priority,
       enteredDate: String(payload.enteredDate || referenceTodayStr.value).trim(),
       deadline,
       status,
       completedDate,
-      links: normalizeLinks(payload.links),
       attachmentIds: [],
       notes: String(payload.notes || '').trim(),
-      apkQualityNote: String(payload.apkQualityNote || '').trim(),
       history: [
         {
           at: now,
@@ -284,14 +263,14 @@ export function useTaskStore() {
     const existing = tasks.value[idx];
     assertCanModifyTask(existing);
 
-    const isPicMode = povInfo.value.mode === 'pic';
-    const name = isPicMode ? existing.name : String(payload.name ?? existing.name).trim();
-    const pics = isPicMode
-      ? existing.pics
-      : payload.pics !== undefined
-      ? normalizePics(payload.pics)
+    const isFullEdit = povInfo.value.canEditFullTask;
+    const name = isFullEdit ? String(payload.name ?? existing.name).trim() : existing.name;
+    const pics = isFullEdit
+      ? payload.pics !== undefined
+        ? normalizePics(payload.pics)
+        : existing.pics
       : existing.pics;
-    const deadline = isPicMode ? existing.deadline : String(payload.deadline ?? existing.deadline).trim();
+    const deadline = isFullEdit ? String(payload.deadline ?? existing.deadline).trim() : existing.deadline;
 
     if (!name || pics.length === 0 || !deadline) {
       throw new Error('Nama tugas, PIC, dan deadline wajib diisi.');
@@ -300,22 +279,19 @@ export function useTaskStore() {
     const status = TASK_STATUSES.includes(payload.status)
       ? payload.status
       : existing.status;
-    const source = isPicMode
-      ? existing.source
-      : TASK_SOURCES.includes(payload.source)
-      ? payload.source
+    const source = isFullEdit
+      ? TASK_SOURCES.includes(payload.source)
+        ? payload.source
+        : existing.source
       : existing.source;
-    const priority = isPicMode
-      ? existing.priority
-      : TASK_PRIORITIES.includes(payload.priority)
-      ? payload.priority
+    const priority = isFullEdit
+      ? TASK_PRIORITIES.includes(payload.priority)
+        ? payload.priority
+        : existing.priority
       : existing.priority;
-    const category = isPicMode
-      ? existing.category
-      : String(payload.category ?? existing.category).trim() || 'Administrasi SDM';
 
     let completedDate = existing.completedDate;
-    if (!isPicMode && payload.completedDate !== undefined) {
+    if (isFullEdit && payload.completedDate !== undefined) {
       completedDate = String(payload.completedDate || '').trim();
     }
 
@@ -349,19 +325,13 @@ export function useTaskStore() {
       name,
       pics,
       source,
-      category,
       priority,
       deadline,
       status,
       completedDate,
-      links: payload.links !== undefined ? normalizeLinks(payload.links) : existing.links,
       attachmentIds: existing.attachmentIds || [],
       notes:
         payload.notes !== undefined ? String(payload.notes || '').trim() : existing.notes,
-      apkQualityNote:
-        !isPicMode && payload.apkQualityNote !== undefined
-          ? String(payload.apkQualityNote || '').trim()
-          : existing.apkQualityNote || '',
       history: history.slice(0, 50),
       updatedAt: now,
     };
@@ -554,7 +524,6 @@ export function useTaskStore() {
     metrics,
     ranking,
     distinctPics,
-    distinctCategories,
     availableDeadlineMonths,
     setPov,
     createTask,

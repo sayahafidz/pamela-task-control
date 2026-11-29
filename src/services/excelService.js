@@ -160,13 +160,11 @@ export async function exportTasksToExcel(tasks, metrics, ranking, referenceToday
     { value: 'Nama Tugas', fontWeight: 'bold' },
     { value: 'PIC', fontWeight: 'bold' },
     { value: 'Sumber Tugas', fontWeight: 'bold' },
-    { value: 'Kategori', fontWeight: 'bold' },
     { value: 'Prioritas', fontWeight: 'bold' },
     { value: 'Deadline', fontWeight: 'bold' },
     { value: 'Status', fontWeight: 'bold' },
     { value: 'Tanggal Selesai', fontWeight: 'bold' },
     { value: 'Kondisi Deadline', fontWeight: 'bold' },
-    { value: 'Link Lampiran', fontWeight: 'bold' },
     { value: 'Kendala/Keterangan', fontWeight: 'bold' },
   ];
 
@@ -192,13 +190,11 @@ export async function exportTasksToExcel(tasks, metrics, ranking, referenceToday
         { value: escapeFormulaCell(t.name), type: String },
         { value: escapeFormulaCell((t.pics || []).join(', ')), type: String },
         { value: escapeFormulaCell(t.source), type: String },
-        { value: escapeFormulaCell(t.category || 'Administrasi SDM'), type: String },
         { value: escapeFormulaCell(t.priority || 'Med'), type: String },
         { value: escapeFormulaCell(t.deadline || ''), type: String },
         { value: escapeFormulaCell(t.status), type: String },
         { value: escapeFormulaCell(t.completedDate || ''), type: String },
         { value: stateLabel, type: String },
-        { value: escapeFormulaCell((t.links || []).join('\n')), type: String },
         { value: escapeFormulaCell(t.notes || ''), type: String },
       ];
     }),

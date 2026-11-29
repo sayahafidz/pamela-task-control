@@ -8,13 +8,12 @@ import {
   BarElement,
   CategoryScale,
   LinearScale,
-  ArcElement,
 } from 'chart.js';
-import { Bar, Doughnut } from 'vue-chartjs';
+import { Bar } from 'vue-chartjs';
 import { getCalendarHeaderParts } from '../utils/dateUtils.js';
 import { useAnimatedNumber } from '../composables/useAnimatedNumber.js';
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement);
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 const props = defineProps({
   metrics: { type: Object, required: true },
@@ -81,7 +80,7 @@ const assigneeChartData = computed(() => {
         data: top.map((a) => a.count),
         backgroundColor: '#245447',
         borderRadius: 5,
-        barThickness: 13,
+        barThickness: 14,
       },
     ],
   };
@@ -107,49 +106,6 @@ const assigneeChartOptions = {
     },
   },
 };
-
-const categoryPalette = [
-  '#245447',
-  '#3e886e',
-  '#c89b3c',
-  '#2f6db5',
-  '#b83b35',
-  '#70469c',
-  '#d97724',
-  '#5a7c70',
-];
-
-const categoryChartData = computed(() => ({
-  labels: props.metrics.byCategory.map((c) => c.category),
-  datasets: [
-    {
-      data: props.metrics.byCategory.map((c) => c.count),
-      backgroundColor: props.metrics.byCategory.map(
-        (_, i) => categoryPalette[i % categoryPalette.length]
-      ),
-      borderWidth: 2,
-      borderColor: '#ffffff',
-    },
-  ],
-}));
-
-const categoryChartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  cutout: '56%',
-  animation: { duration: 650, easing: 'easeOutQuart' },
-  plugins: {
-    legend: {
-      position: 'bottom',
-      labels: {
-        boxWidth: 9,
-        boxHeight: 9,
-        font: { size: 10 },
-        padding: 6,
-      },
-    },
-  },
-};
 </script>
 
 <template>
@@ -170,7 +126,7 @@ const categoryChartOptions = {
           class="rounded-xl bg-[#245447] px-3 py-2.5 text-center text-white transition hover:bg-[#1b4338] active:scale-[0.97] cursor-pointer"
         >
           <div class="text-[11px] font-medium text-[#cde0d8]">
-            {{ povInfo.mode === 'pic' ? `Tugas ${povInfo.pic}` : 'Total Tugas' }}
+            {{ povInfo.pic ? `Tugas ${povInfo.pic}` : 'Total Tugas' }}
           </div>
           <div class="mt-0.5 text-2xl font-extrabold tabular-nums">{{ animTotal }}</div>
         </button>
@@ -192,59 +148,59 @@ const categoryChartOptions = {
       <div class="mb-2 flex items-center justify-between">
         <h2 class="text-xs font-bold text-[#245447]">Tugas per Prioritas</h2>
       </div>
-      <div class="relative min-h-[175px] flex-1">
+      <div class="relative min-h-[185px] flex-1">
         <Bar :data="priorityChartData" :options="priorityChartOptions" />
       </div>
     </div>
 
     <!-- Card 3: Tasks Status Summary + Progress Bar -->
-    <div class="animate-card-enter stagger-3 card-interactive flex flex-col justify-between rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] xl:col-span-3">
+    <div class="animate-card-enter stagger-3 card-interactive flex flex-col justify-between rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] xl:col-span-4">
       <div>
         <h2 class="text-xs font-bold text-[#245447]">Status Pekerjaan</h2>
-        <div class="mt-2 grid grid-cols-3 gap-1.5">
+        <div class="mt-2 grid grid-cols-3 gap-2">
           <button
             type="button"
             @click="emit('quickFilter', 'due-today')"
-            class="rounded-lg bg-[#e5f1ec] px-2 py-1.5 text-left transition hover:bg-[#d5e9e1] active:scale-95 cursor-pointer"
+            class="rounded-lg bg-[#e5f1ec] px-2.5 py-2 text-left transition hover:bg-[#d5e9e1] active:scale-95 cursor-pointer"
           >
             <div class="text-[10px] font-semibold text-[#295747]">Hari Ini</div>
-            <div class="text-base font-bold text-[#173f33] tabular-nums">{{ animDueToday }}</div>
+            <div class="text-lg font-bold text-[#173f33] tabular-nums">{{ animDueToday }}</div>
           </button>
           <button
             type="button"
             @click="emit('quickFilter', 'h1')"
-            class="rounded-lg bg-[#fff7dc] px-2 py-1.5 text-left ring-1 ring-[#f2dc91] transition hover:bg-[#ffefc0] active:scale-95 cursor-pointer"
+            class="rounded-lg bg-[#fff7dc] px-2.5 py-2 text-left ring-1 ring-[#f2dc91] transition hover:bg-[#ffefc0] active:scale-95 cursor-pointer"
           >
             <div class="text-[10px] font-semibold text-[#87620d]">Besok (H-1)</div>
-            <div class="text-base font-bold text-[#785408] tabular-nums">{{ animH1 }}</div>
+            <div class="text-lg font-bold text-[#785408] tabular-nums">{{ animH1 }}</div>
           </button>
           <button
             type="button"
             @click="emit('quickFilter', 'overdue')"
-            class="rounded-lg bg-[#ffeae8] px-2 py-1.5 text-left ring-1 ring-[#f5c0bc] transition hover:bg-[#ffdad7] active:scale-95 cursor-pointer"
+            class="rounded-lg bg-[#ffeae8] px-2.5 py-2 text-left ring-1 ring-[#f5c0bc] transition hover:bg-[#ffdad7] active:scale-95 cursor-pointer"
             :class="metrics.overdueCount > 0 ? 'pulse-urgent' : ''"
           >
             <div class="text-[10px] font-semibold text-[#9c2a24]">Terlambat</div>
-            <div class="text-base font-bold text-[#9c2a24] tabular-nums">{{ animOverdue }}</div>
+            <div class="text-lg font-bold text-[#9c2a24] tabular-nums">{{ animOverdue }}</div>
           </button>
         </div>
 
-        <div class="mt-2 grid grid-cols-2 gap-1.5 text-center sm:grid-cols-4">
-          <div class="rounded-lg bg-[#f3f6f4] px-1.5 py-2 transition hover:bg-[#e9efec]">
-            <div class="text-[10px] text-[#5c7068]">Belum</div>
-            <div class="text-sm font-bold text-[#172b24] tabular-nums">{{ metrics.statusCounts['Belum Mulai'] }}</div>
+        <div class="mt-2.5 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+          <div class="rounded-lg bg-[#f3f6f4] px-2 py-2.5 transition hover:bg-[#e9efec]">
+            <div class="text-[10px] text-[#5c7068]">Belum Mulai</div>
+            <div class="text-base font-bold text-[#172b24] tabular-nums">{{ metrics.statusCounts['Belum Mulai'] }}</div>
           </div>
-          <div class="rounded-lg bg-[#edf4ff] px-1.5 py-2 transition hover:bg-[#e1edff]">
-            <div class="text-[10px] text-[#285d98]">Proses</div>
-            <div class="text-sm font-bold text-[#1f4977] tabular-nums">{{ metrics.statusCounts['Dalam Proses'] }}</div>
+          <div class="rounded-lg bg-[#edf4ff] px-2 py-2.5 transition hover:bg-[#e1edff]">
+            <div class="text-[10px] text-[#285d98]">Dalam Proses</div>
+            <div class="text-base font-bold text-[#1f4977] tabular-nums">{{ metrics.statusCounts['Dalam Proses'] }}</div>
           </div>
-          <div class="rounded-lg bg-[#f4effc] px-1.5 py-2 transition hover:bg-[#eae0fa]">
+          <div class="rounded-lg bg-[#f4effc] px-2 py-2.5 transition hover:bg-[#eae0fa]">
             <div class="text-[10px] text-[#6d4599]">Menunggu</div>
-            <div class="text-sm font-bold text-[#55327b] tabular-nums">{{ metrics.statusCounts['Menunggu Pihak Lain'] }}</div>
+            <div class="text-base font-bold text-[#55327b] tabular-nums">{{ metrics.statusCounts['Menunggu Pihak Lain'] }}</div>
           </div>
-          <div class="rounded-lg bg-[#e2f3ea] px-1.5 py-2 transition hover:bg-[#d3ecdf]">
+          <div class="rounded-lg bg-[#e2f3ea] px-2 py-2.5 transition hover:bg-[#d3ecdf]">
             <div class="text-[10px] text-[#1e6448]">Selesai</div>
-            <div class="text-sm font-bold text-[#174b3a] tabular-nums">{{ metrics.statusCounts.Selesai }}</div>
+            <div class="text-base font-bold text-[#174b3a] tabular-nums">{{ metrics.statusCounts.Selesai }}</div>
           </div>
         </div>
       </div>
@@ -265,30 +221,20 @@ const categoryChartOptions = {
           ></div>
         </div>
         <div class="mt-2 flex items-center justify-between text-[11px] text-[#5b6f67] tabular-nums">
-          <span>Tepat Waktu: <strong class="text-[#1f674b]">{{ metrics.completedOnTimeCount }}</strong></span>
+          <span>Selesai Tepat Waktu: <strong class="text-[#1f674b]">{{ metrics.completedOnTimeCount }}</strong></span>
           <span>Selesai Terlambat: <strong class="text-[#b83b35]">{{ metrics.completedLateCount }}</strong></span>
         </div>
       </div>
     </div>
 
     <!-- Card 4: Tasks by Assignee (PIC) -->
-    <div class="animate-card-enter stagger-4 card-interactive flex flex-col rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] xl:col-span-3">
+    <div class="animate-card-enter stagger-4 card-interactive flex flex-col rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] md:col-span-2 xl:col-span-4">
       <div class="mb-2 flex items-center justify-between">
         <h2 class="text-xs font-bold text-[#245447]">Beban Tugas per PIC</h2>
         <span class="text-[10px] text-[#687b73]">Top {{ Math.min(metrics.byAssignee.length, 8) }} PIC</span>
       </div>
-      <div class="relative min-h-[175px] flex-1">
+      <div class="relative min-h-[185px] flex-1">
         <Bar :data="assigneeChartData" :options="assigneeChartOptions" />
-      </div>
-    </div>
-
-    <!-- Card 5: Tasks by Category -->
-    <div class="animate-card-enter stagger-5 card-interactive flex flex-col rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] md:col-span-2 xl:col-span-2">
-      <div class="mb-2 flex items-center justify-between">
-        <h2 class="text-xs font-bold text-[#245447]">Tugas per Kategori</h2>
-      </div>
-      <div class="relative min-h-[210px] flex-1">
-        <Doughnut :data="categoryChartData" :options="categoryChartOptions" />
       </div>
     </div>
   </section>
