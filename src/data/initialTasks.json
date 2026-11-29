@@ -1,0 +1,947 @@
+[
+  {
+    "id": "SDM-001",
+    "name": "Pengisian LKPM TW III Tahun 2026",
+    "pics": [
+      "Yogi"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Administrasi SDM",
+    "priority": "Med",
+    "enteredDate": "2026-10-09",
+    "deadline": "2026-10-09",
+    "status": "Selesai",
+    "completedDate": "2026-10-09",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-002",
+    "name": "Pengisian data BPK",
+    "pics": [
+      "Nabila"
+    ],
+    "source": "Lainnya",
+    "category": "Audit & Kepatuhan",
+    "priority": "Urgent",
+    "enteredDate": "2026-10-15",
+    "deadline": "2026-10-15",
+    "status": "Selesai",
+    "completedDate": "2026-10-15",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-003",
+    "name": "Kunjungan Monitoring Bidang Umum/Keuangan Tahun 2026",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Administrasi SDM",
+    "priority": "Med",
+    "enteredDate": "2026-10-19",
+    "deadline": "2026-10-19",
+    "status": "Selesai",
+    "completedDate": "2026-10-19",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-004",
+    "name": "Data Sarana dan Prasarana Pengamanan Aset",
+    "pics": [
+      "Jengger"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Aset & Legal",
+    "priority": "High",
+    "enteredDate": "2026-10-17",
+    "deadline": "2026-10-17",
+    "status": "Selesai",
+    "completedDate": "2026-10-22",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Menunggu data dari pihak Afdeling",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-005",
+    "name": "Dokumen Penyesuaian IUP Kebun Pamela",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Lainnya",
+    "category": "Aset & Legal",
+    "priority": "Low",
+    "enteredDate": "2026-10-17",
+    "deadline": "2026-10-17",
+    "status": "Selesai",
+    "completedDate": "2026-10-17",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-006",
+    "name": "Dokumen Penyesuaian IUP Kebun Pamela",
+    "pics": [
+      "Lesmajar"
+    ],
+    "source": "Lainnya",
+    "category": "Aset & Legal",
+    "priority": "Low",
+    "enteredDate": "2026-10-17",
+    "deadline": "2026-10-17",
+    "status": "Selesai",
+    "completedDate": "2026-10-17",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-007",
+    "name": "Data Inventarisasi Areal Garapan",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Aset & Legal",
+    "priority": "High",
+    "enteredDate": "2026-10-17",
+    "deadline": "2026-10-17",
+    "status": "Selesai",
+    "completedDate": "2026-10-23",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Menunggu data dari pihak Afdeling",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-008",
+    "name": "Verifikasi dan Monitoring Tindak Lanjut Temuan Audit Internal Integrasi Sistem Manajemen & Sustainability Tahun 2026",
+    "pics": [
+      "Yogi"
+    ],
+    "source": "Temuan audit",
+    "category": "Audit & Kepatuhan",
+    "priority": "Urgent",
+    "enteredDate": "2026-11-05",
+    "deadline": "2026-11-05",
+    "status": "Selesai",
+    "completedDate": "2026-11-04",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-009",
+    "name": "Pemenuhan Data Dapenbun",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Administrasi SDM",
+    "priority": "High",
+    "enteredDate": "2026-10-20",
+    "deadline": "2026-10-20",
+    "status": "Selesai",
+    "completedDate": "2026-10-20",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-010",
+    "name": "Pembayaran Panjar Santunan Hari Tua (SHT) Karyawan Pelaksana Bulan November 2026",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Payroll & Pajak",
+    "priority": "High",
+    "enteredDate": "2026-10-23",
+    "deadline": "2026-10-23",
+    "status": "Selesai",
+    "completedDate": "2026-10-23",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-011",
+    "name": "Pembuatan Surat Pelaksanaan Sosialisasi Pembelakan KTNG",
+    "pics": [
+      "Lesmajar"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Administrasi SDM",
+    "priority": "High",
+    "enteredDate": "2026-10-22",
+    "deadline": "2026-10-22",
+    "status": "Selesai",
+    "completedDate": "2026-10-30",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Kekurangan : memo, foto kegiatan, daftar hadir, rincian biaya",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-012",
+    "name": "Penilaian CKP Evaluasi Tahap Awal",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Lainnya",
+    "category": "Pengembangan SDM",
+    "priority": "Low",
+    "enteredDate": "2026-10-23",
+    "deadline": "2026-10-23",
+    "status": "Selesai",
+    "completedDate": "2026-10-23",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-013",
+    "name": "Persiapan Dokumen Progres Areal Garapan (Kunjungan Kejatisu & Korwil tanggal 28 Okt 2026",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Aset & Legal",
+    "priority": "Urgent",
+    "enteredDate": "2026-10-28",
+    "deadline": "2026-10-28",
+    "status": "Selesai",
+    "completedDate": "2026-10-28",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Buat PPT & persiapkan kelengkapan dokumen",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-014",
+    "name": "Mediasi salah transfer dana pensiunan a.n Ramli dari 1KGP ke 1KBB",
+    "pics": [
+      "Arif",
+      "Lesmajar"
+    ],
+    "source": "Lainnya",
+    "category": "Hubungan Industrial",
+    "priority": "Low",
+    "enteredDate": "2026-11-05",
+    "deadline": "2026-11-05",
+    "status": "Selesai",
+    "completedDate": "2026-11-05",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Sudah koordinasi dengan 1KBB",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-015",
+    "name": "Laporan Evaluasi Hasil Pelaksanaan Program Pengembangan SDM Triwulan III Tahun 2026",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-10-31",
+    "deadline": "2026-10-31",
+    "status": "Selesai",
+    "completedDate": "2026-10-31",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-016",
+    "name": "Pengisian Rencana Program Pengembangan SDM Tahun 2027 di Unit Group/Kebun/Unit PTPN IV Regional I",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-03",
+    "deadline": "2026-11-03",
+    "status": "Selesai",
+    "completedDate": "2026-11-03",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-017",
+    "name": "Buat memo Bipartit a/n Mahrup Rifai kepada LKS Bipartit & ybs",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Lainnya",
+    "category": "Hubungan Industrial",
+    "priority": "Low",
+    "enteredDate": "2026-11-04",
+    "deadline": "2026-11-04",
+    "status": "Selesai",
+    "completedDate": "2026-11-04",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-018",
+    "name": "Buat intern tentang Perbaikan fasilitas kantor",
+    "pics": [
+      "Lesmajar"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Administrasi SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-04",
+    "deadline": "2026-11-04",
+    "status": "Selesai",
+    "completedDate": "2026-11-04",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-019",
+    "name": "Intern tentang pengisian APMS Karyawan Pelaksana TW I s.d III",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-04",
+    "deadline": "2026-11-04",
+    "status": "Selesai",
+    "completedDate": "2026-11-04",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-020",
+    "name": "Rekapitulasi Kompensasi Kerja Hari Libur Nasional/Cuti Bersama s.d September 2026",
+    "pics": [
+      "Arif"
+    ],
+    "source": "Lainnya",
+    "category": "Payroll & Pajak",
+    "priority": "Low",
+    "enteredDate": "2026-11-04",
+    "deadline": "2026-11-04",
+    "status": "Selesai",
+    "completedDate": "2026-11-04",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-021",
+    "name": "Data CSA",
+    "pics": [
+      "Arif"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Administrasi SDM",
+    "priority": "Med",
+    "enteredDate": "2026-11-09",
+    "deadline": "2026-11-09",
+    "status": "Selesai",
+    "completedDate": "2026-11-09",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-022",
+    "name": "Pengisian template realisasi dan sasaran APMS 2026",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-10",
+    "deadline": "2026-11-10",
+    "status": "Selesai",
+    "completedDate": "2026-11-10",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-023",
+    "name": "Penentuan titik rawan untuk pemasangan Billboard",
+    "pics": [
+      "Danton"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "K3 & Lingkungan",
+    "priority": "High",
+    "enteredDate": "2026-11-14",
+    "deadline": "2026-11-14",
+    "status": "Selesai",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-024",
+    "name": "Pendataan Bantuan Subsidi Upah (BSU) karyawan 1KGP",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Payroll & Pajak",
+    "priority": "High",
+    "enteredDate": "2026-11-14",
+    "deadline": "2026-11-14",
+    "status": "Selesai",
+    "completedDate": "2026-11-14",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-025",
+    "name": "Workshop Penyusunan Program Pengembangan SDM Tahun 2027 serta dengan Workshop Penyusunan Program Pengembangan SDM Tahun 2027 serta Penggunaan Aplikasi PALAPA",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-12-02",
+    "deadline": "2026-12-02",
+    "status": "Belum Mulai",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Persiapkan program pengembangan SDM tahun 2027 dan realisasi pengembangan SDM tahun 2026 dengan krani personalia",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-026",
+    "name": "Pendaftaran GreenStride Running Festival 16 November - 13 Desember 2026",
+    "pics": [
+      "Nabila"
+    ],
+    "source": "Lainnya",
+    "category": "Administrasi SDM",
+    "priority": "Low",
+    "enteredDate": "2026-11-18",
+    "deadline": "2026-11-18",
+    "status": "Selesai",
+    "completedDate": "2026-11-14",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-027",
+    "name": "Validasi Pengisian KPI Karyawan Pelaksana pada Aplikasi APMS",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-19",
+    "deadline": "2026-11-19",
+    "status": "Selesai",
+    "completedDate": "2026-11-19",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Tinggal 1 orang anomali, menunggu jawaban dari Regional",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-028",
+    "name": "Usulan PKWT Pemanen dan Penderes terbaik tahun 2026",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "PKWT & Rekrutmen",
+    "priority": "High",
+    "enteredDate": "2026-11-16",
+    "deadline": "2026-11-16",
+    "status": "Selesai",
+    "completedDate": "2026-11-16",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-029",
+    "name": "Pengisian periode kontrak PKWT",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Lainnya",
+    "category": "PKWT & Rekrutmen",
+    "priority": "Low",
+    "enteredDate": "2026-11-16",
+    "deadline": "2026-11-16",
+    "status": "Selesai",
+    "completedDate": "2026-11-16",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-030",
+    "name": "Pemotongan pajak PPh 21 bulan November 2026",
+    "pics": [
+      "Arif"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Payroll & Pajak",
+    "priority": "Med",
+    "enteredDate": "2026-11-18",
+    "deadline": "2026-11-18",
+    "status": "Selesai",
+    "completedDate": "2026-11-18",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-031",
+    "name": "Permintaan DPUK dan DPU Lainnya bulan November 2026",
+    "pics": [
+      "Arif",
+      "Lesmajar"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Payroll & Pajak",
+    "priority": "Med",
+    "enteredDate": "2026-11-19",
+    "deadline": "2026-11-19",
+    "status": "Selesai",
+    "completedDate": "2026-11-19",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-032",
+    "name": "Perhitungan penggajian karyawan pelaksana 1KGP",
+    "pics": [
+      "Arif"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "Payroll & Pajak",
+    "priority": "Med",
+    "enteredDate": "2026-11-19",
+    "deadline": "2026-11-19",
+    "status": "Selesai",
+    "completedDate": "2026-11-19",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-033",
+    "name": "Rencana Identifikasi Pengembangan SDM Tahun 2027",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Pengembangan SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-23",
+    "deadline": "2026-11-23",
+    "status": "Selesai",
+    "completedDate": "2026-11-23",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-034",
+    "name": "Tindaklanjut kunjungan Audit SMK3",
+    "pics": [
+      "Sutrisman",
+      "Lesmajar"
+    ],
+    "source": "Temuan audit",
+    "category": "Audit & Kepatuhan",
+    "priority": "Urgent",
+    "enteredDate": "2026-11-23",
+    "deadline": "2026-11-23",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-035",
+    "name": "Tindaklanjut Permintaan Dokumen RKL/RPL",
+    "pics": [
+      "Yogi"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "K3 & Lingkungan",
+    "priority": "Med",
+    "enteredDate": "2026-11-27",
+    "deadline": "2026-11-27",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-036",
+    "name": "Tindaklanjut Data ESG",
+    "pics": [
+      "Suhendra"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "K3 & Lingkungan",
+    "priority": "Med",
+    "enteredDate": "2026-11-25",
+    "deadline": "2026-11-25",
+    "status": "Selesai",
+    "completedDate": "2026-11-25",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "Penghilangan persentase kandungan N pada pupuk",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-037",
+    "name": "Revisi Struktur P2K3 dan Tim Tanggap Darurat",
+    "pics": [
+      "Yogi"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "K3 & Lingkungan",
+    "priority": "Med",
+    "enteredDate": "2026-11-28",
+    "deadline": "2026-11-28",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-038",
+    "name": "Perbaikan Spanduk K3 (Flow Process)",
+    "pics": [
+      "Yogi"
+    ],
+    "source": "Pekerjaan rutin",
+    "category": "K3 & Lingkungan",
+    "priority": "Med",
+    "enteredDate": "2026-11-28",
+    "deadline": "2026-11-28",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-039",
+    "name": "Pembentukan Tim Penegak Disiplin Karyawan (TPDK) dan Berita Acara",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Hubungan Industrial",
+    "priority": "High",
+    "enteredDate": "2026-11-25",
+    "deadline": "2026-11-25",
+    "status": "Selesai",
+    "completedDate": "2026-11-25",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-040",
+    "name": "Pengajuan peserta Pelatihan dan Sertifikasi Pengendalian Pengelolaan Lingkungan Hidup",
+    "pics": [
+      "Sutrisman"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "K3 & Lingkungan",
+    "priority": "High",
+    "enteredDate": "2026-11-25",
+    "deadline": "2026-11-25",
+    "status": "Selesai",
+    "completedDate": "2026-11-25",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-041",
+    "name": "Pembuatan Draft Berita Acara Data Aset 1KGP",
+    "pics": [
+      "Sutrisman",
+      "Lesmajar"
+    ],
+    "source": "Lainnya",
+    "category": "Aset & Legal",
+    "priority": "Low",
+    "enteredDate": "2026-11-25",
+    "deadline": "2026-11-25",
+    "status": "Selesai",
+    "completedDate": "2026-11-25",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "sudah diisi di google drive. Ada perbedaan luas areal HGU dan Areal Statement, dan data garapan belum terupdate",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-042",
+    "name": "Pembuatan surat Peringatan I dan laporan agenda Bipartit",
+    "pics": [
+      "Jengger",
+      "Sutrisman"
+    ],
+    "source": "Lainnya",
+    "category": "Hubungan Industrial",
+    "priority": "Urgent",
+    "enteredDate": "2026-11-26",
+    "deadline": "2026-11-26",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-043",
+    "name": "Pendataan Kondisi Sarana dan Prasarana Sekolah PTPN IV",
+    "pics": [
+      "Zul"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "Administrasi SDM",
+    "priority": "High",
+    "enteredDate": "2026-11-26",
+    "deadline": "2026-11-26",
+    "status": "Selesai",
+    "completedDate": "2026-11-26",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-044",
+    "name": "Update Pemenuhan Penerimaan PKWT Pemanen s.d 24 November 2026",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Lainnya",
+    "category": "PKWT & Rekrutmen",
+    "priority": "Low",
+    "enteredDate": "2026-11-24",
+    "deadline": "2026-11-24",
+    "status": "Selesai",
+    "completedDate": "2026-11-24",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-045",
+    "name": "Penyesuaian perhitungan tunjangan cuti periode gaji November 2026 (payroll SAP)",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Lainnya",
+    "category": "Payroll & Pajak",
+    "priority": "Low",
+    "enteredDate": "2026-11-24",
+    "deadline": "2026-11-24",
+    "status": "Selesai",
+    "completedDate": "2026-11-24",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-046",
+    "name": "Update payroll SAP seuluruh Karpim, Kapam, dan Karpel",
+    "pics": [
+      "Arif"
+    ],
+    "source": "Lainnya",
+    "category": "Payroll & Pajak",
+    "priority": "Low",
+    "enteredDate": "2026-11-24",
+    "deadline": "2026-11-24",
+    "status": "Selesai",
+    "completedDate": "2026-11-24",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  },
+  {
+    "id": "SDM-047",
+    "name": "Pemenuhan Kebutuhan Tenaga Penderes di Afdeling VII sebanyak 12 orang",
+    "pics": [
+      "Zai"
+    ],
+    "source": "Disposisi Manajer",
+    "category": "PKWT & Rekrutmen",
+    "priority": "High",
+    "enteredDate": "2026-11-30",
+    "deadline": "2026-11-30",
+    "status": "Dalam Proses",
+    "completedDate": "",
+    "links": [],
+    "attachmentIds": [],
+    "notes": "",
+    "apkQualityNote": "",
+    "history": [],
+    "updatedAt": "2026-11-29T14:00:00+07:00"
+  }
+]

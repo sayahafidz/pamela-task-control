@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pamela-900: #16372e;
+  --color-pamela-800: #1b4338;
+  --color-pamela-700: #245447;
+  --color-pamela-600: #2d6a59;
+  --color-pamela-100: #e5f1ec;
+  --color-pamela-50: #f3f8f5;
+  --color-gold-500: #c89b3c;
+  --color-gold-100: #fbf3df;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom thin scrollbars for dense task table */
+.table-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: #eef3f0;
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #b9ccc4;
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #245447;
+}
