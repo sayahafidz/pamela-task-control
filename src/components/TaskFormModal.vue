@@ -122,13 +122,14 @@ function submitForm() {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-[#d7e3dd]">
+  <Transition name="modal-pop">
+    <div
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-panel max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-[#d7e3dd]">
       <div class="flex items-center justify-between border-b border-[#e5ede9] bg-[#f7faf8] px-5 py-4">
         <div>
           <h3 class="text-base font-bold text-[#172b24]">
@@ -370,4 +371,5 @@ function submitForm() {
       </form>
     </div>
   </div>
+  </Transition>
 </template>

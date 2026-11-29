@@ -188,7 +188,7 @@ function triggerRowUpload(taskId, event) {
             :key="qf.id"
             type="button"
             @click="emit('update:quickFilter', qf.id)"
-            class="rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer"
+            class="rounded-full px-3 py-1 text-xs font-semibold transition active:scale-95 cursor-pointer"
             :class="
               quickFilter === qf.id
                 ? 'bg-[#245447] text-white shadow-xs'
@@ -267,7 +267,7 @@ function triggerRowUpload(taskId, event) {
     </div>
 
     <!-- Mobile Card List (< md) -->
-    <div class="divide-y divide-[#e6eeea] md:hidden">
+    <TransitionGroup name="list-fade" tag="div" class="divide-y divide-[#e6eeea] md:hidden">
       <div
         v-for="task in filteredTasks"
         :key="`m-${task.id}`"
@@ -417,10 +417,10 @@ function triggerRowUpload(taskId, event) {
         </div>
       </div>
 
-      <div v-if="filteredTasks.length === 0" class="px-4 py-8 text-center text-sm text-[#61766e]">
+      <div v-if="filteredTasks.length === 0" key="empty-mobile" class="px-4 py-8 text-center text-sm text-[#61766e]">
         Tidak ada tugas yang cocok dengan filter saat ini.
       </div>
-    </div>
+    </TransitionGroup>
 
     <!-- Dense Desktop Table (>= md) -->
     <div class="table-scroll hidden overflow-x-auto md:block">

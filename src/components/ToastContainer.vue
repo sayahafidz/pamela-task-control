@@ -9,7 +9,12 @@ const emit = defineEmits(['dismiss']);
 </script>
 
 <template>
-  <div class="pointer-events-none fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2" aria-live="polite">
+  <TransitionGroup
+    name="toast-slide"
+    tag="div"
+    class="pointer-events-none fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2"
+    aria-live="polite"
+  >
     <div
       v-for="toast in toasts"
       :key="toast.id"
@@ -29,11 +34,11 @@ const emit = defineEmits(['dismiss']);
       <button
         type="button"
         @click="emit('dismiss', toast.id)"
-        class="opacity-70 hover:opacity-100 cursor-pointer"
+        class="opacity-70 hover:opacity-100 active:scale-90 cursor-pointer"
         aria-label="Tutup notifikasi"
       >
         <X class="h-3.5 w-3.5" />
       </button>
     </div>
-  </div>
+  </TransitionGroup>
 </template>

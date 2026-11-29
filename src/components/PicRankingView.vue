@@ -107,11 +107,11 @@ const trendChartOptions = {
       </div>
 
       <!-- Mobile Ranking Cards (< md) -->
-      <div class="mt-4 space-y-2.5 md:hidden">
+      <TransitionGroup name="list-fade" tag="div" class="mt-4 space-y-2.5 md:hidden">
         <div
           v-for="(row, idx) in ranking"
           :key="`m-${row.pic}`"
-          class="rounded-xl p-3.5 ring-1"
+          class="card-interactive rounded-xl p-3.5 ring-1"
           :class="
             povInfo.mode === 'pic' && povInfo.pic === row.pic
               ? 'bg-[#e6f3ec] ring-[#245447]/40'
@@ -178,7 +178,7 @@ const trendChartOptions = {
             </div>
           </div>
         </div>
-      </div>
+      </TransitionGroup>
 
       <!-- Desktop Ranking Table (>= md) -->
       <div class="table-scroll mt-4 hidden overflow-x-auto md:block">

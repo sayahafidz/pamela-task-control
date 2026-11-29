@@ -53,11 +53,11 @@ const missingDateCompleted = computed(() =>
         </span>
       </div>
 
-      <div v-if="overdueTasks.length > 0" class="mt-3 space-y-2.5">
+      <TransitionGroup v-if="overdueTasks.length > 0" name="list-fade" tag="div" class="mt-3 space-y-2.5">
         <div
           v-for="task in overdueTasks"
           :key="task.id"
-          class="flex flex-col justify-between gap-3 rounded-xl bg-[#fff4f3] p-3.5 ring-1 ring-[#f4cfcc] sm:flex-row sm:items-center"
+          class="card-interactive flex flex-col justify-between gap-3 rounded-xl bg-[#fff4f3] p-3.5 ring-1 ring-[#f4cfcc] sm:flex-row sm:items-center"
         >
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
@@ -96,7 +96,7 @@ const missingDateCompleted = computed(() =>
             </button>
           </div>
         </div>
-      </div>
+      </TransitionGroup>
       <p v-else class="mt-4 text-xs font-medium text-[#2c634d]">
         Tidak ada tugas aktif yang melewati deadline. Kerja bagus!
       </p>

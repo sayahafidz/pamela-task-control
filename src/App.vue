@@ -179,63 +179,67 @@ async function handleImportJson(file) {
       @export-excel="handleExportExcel"
     />
 
-    <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
-      <template v-if="activeTab === 'dashboard'">
-        <DashboardOverview
-          :metrics="metrics"
-          :reference-today-str="referenceTodayStr"
-          :pov-info="povInfo"
-          @quick-filter="handleQuickFilterFromDashboard"
-        />
+    <main class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
+      <Transition name="tab-fade" mode="out-in">
+        <div :key="`${activeTab}-${povInfo.label}`" class="space-y-5">
+          <template v-if="activeTab === 'dashboard'">
+            <DashboardOverview
+              :metrics="metrics"
+              :reference-today-str="referenceTodayStr"
+              :pov-info="povInfo"
+              @quick-filter="handleQuickFilterFromDashboard"
+            />
 
-        <TaskRegisterTable
-          v-model:quick-filter="quickFilter"
-          :tasks="scopedTasks"
-          :reference-today-str="referenceTodayStr"
-          :distinct-pics="distinctPics"
-          :distinct-categories="distinctCategories"
-          :attachments-by-id="attachmentsById"
-          :pov-info="povInfo"
-          @toggle-complete="toggleCompleteCheckbox"
-          @inline-status="inlineUpdateStatus"
-          @inline-priority="inlineUpdatePriority"
-          @edit-task="openEditModal"
-          @detail-task="detailTask = $event"
-          @delete-task="requestDeleteTask"
-          @upload-file="handleRowUpload"
-          @download-attachment="handleDownloadAttachment"
-        />
-      </template>
+            <TaskRegisterTable
+              v-model:quick-filter="quickFilter"
+              :tasks="scopedTasks"
+              :reference-today-str="referenceTodayStr"
+              :distinct-pics="distinctPics"
+              :distinct-categories="distinctCategories"
+              :attachments-by-id="attachmentsById"
+              :pov-info="povInfo"
+              @toggle-complete="toggleCompleteCheckbox"
+              @inline-status="inlineUpdateStatus"
+              @inline-priority="inlineUpdatePriority"
+              @edit-task="openEditModal"
+              @detail-task="detailTask = $event"
+              @delete-task="requestDeleteTask"
+              @upload-file="handleRowUpload"
+              @download-attachment="handleDownloadAttachment"
+            />
+          </template>
 
-      <DeadlineMonitorView
-        v-else-if="activeTab === 'monitor'"
-        :tasks="scopedTasks"
-        :reference-today-str="referenceTodayStr"
-        :pov-info="povInfo"
-        @mark-complete="(id) => inlineUpdateStatus(id, 'Selesai')"
-        @edit-task="openEditModal"
-      />
+          <DeadlineMonitorView
+            v-else-if="activeTab === 'monitor'"
+            :tasks="scopedTasks"
+            :reference-today-str="referenceTodayStr"
+            :pov-info="povInfo"
+            @mark-complete="(id) => inlineUpdateStatus(id, 'Selesai')"
+            @edit-task="openEditModal"
+          />
 
-      <PicRankingView
-        v-else-if="activeTab === 'ranking'"
-        v-model:ranking-month="rankingMonth"
-        :ranking="ranking"
-        :weekly-trend="metrics.weeklyTrend"
-        :available-months="availableDeadlineMonths"
-        :pov-info="povInfo"
-      />
+          <PicRankingView
+            v-else-if="activeTab === 'ranking'"
+            v-model:ranking-month="rankingMonth"
+            :ranking="ranking"
+            :weekly-trend="metrics.weeklyTrend"
+            :available-months="availableDeadlineMonths"
+            :pov-info="povInfo"
+          />
 
-      <GuideAndToolsView
-        v-else-if="activeTab === 'guide'"
-        :total-tasks="tasks.length"
-        :reference-today-str="referenceTodayStr"
-        :pov-info="povInfo"
-        @export-excel="handleExportExcel"
-        @import-excel="handleImportExcel"
-        @export-json="exportJsonBackup"
-        @import-json="handleImportJson"
-        @request-reset="requestResetSeed"
-      />
+          <GuideAndToolsView
+            v-else-if="activeTab === 'guide'"
+            :total-tasks="tasks.length"
+            :reference-today-str="referenceTodayStr"
+            :pov-info="povInfo"
+            @export-excel="handleExportExcel"
+            @import-excel="handleImportExcel"
+            @export-json="exportJsonBackup"
+            @import-json="handleImportJson"
+            @request-reset="requestResetSeed"
+          />
+        </div>
+      </Transition>
     </main>
 
     <TaskFormModal

@@ -12,13 +12,14 @@ const emit = defineEmits(['close', 'downloadAttachment', 'editTask']);
 </script>
 
 <template>
-  <div
-    v-if="task"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-[#d7e3dd]">
+  <Transition name="modal-pop">
+    <div
+      v-if="task"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-panel max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-[#d7e3dd]">
       <div class="flex items-center justify-between border-b border-[#e5ede9] bg-[#f7faf8] px-5 py-4">
         <div>
           <span class="font-mono text-xs font-bold text-[#245447]">{{ task.id }}</span>
@@ -135,7 +136,7 @@ const emit = defineEmits(['close', 'downloadAttachment', 'editTask']);
           <button
             type="button"
             @click="emit('close')"
-            class="rounded-xl bg-[#eef3f0] px-4 py-2 text-xs font-semibold text-[#2b453b] hover:bg-[#dfe9e4] cursor-pointer"
+            class="rounded-xl bg-[#eef3f0] px-4 py-2 text-xs font-semibold text-[#2b453b] hover:bg-[#dfe9e4] active:scale-95 cursor-pointer"
           >
             Tutup
           </button>
@@ -143,4 +144,5 @@ const emit = defineEmits(['close', 'downloadAttachment', 'editTask']);
       </div>
     </div>
   </div>
+  </Transition>
 </template>
