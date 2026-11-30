@@ -137,6 +137,9 @@ const trendChartOptions = {
                 {{ idx + 1 }}
               </span>
               <span class="text-sm font-bold text-[#172b24]">{{ row.pic }}</span>
+              <span class="rounded-md bg-[#eef4f1] px-1.5 py-0.5 text-[10px] font-semibold text-[#315447]">
+                {{ row.roleTitle }}
+              </span>
               <span
                 v-if="povInfo.mode === 'krani' && povInfo.pic === row.pic"
                 class="rounded-full bg-[#245447] px-2 py-0.5 text-[10px] font-bold text-white"
@@ -228,6 +231,9 @@ const trendChartOptions = {
                 <div class="flex items-center gap-1.5">
                   <Award v-if="idx === 0" class="h-4 w-4 text-[#c89b3c]" />
                   <span>{{ row.pic }}</span>
+                  <span class="rounded-md bg-[#eef4f1] px-1.5 py-0.5 text-[10px] font-semibold text-[#315447]">
+                    {{ row.roleTitle }}
+                  </span>
                   <span
                     v-if="povInfo.mode === 'krani' && povInfo.pic === row.pic"
                     class="rounded-full bg-[#245447] px-2 py-0.5 text-[10px] font-bold text-white"

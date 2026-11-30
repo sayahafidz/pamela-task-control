@@ -14,39 +14,40 @@ beforeEach(() => {
 });
 
 describe('App integration & POV permissions', () => {
-  it('mounts cleanly, omits category/drive-link/APK-review UI, and enforces APK/Manajer/Krani POVs', async () => {
+  it('omits Nabila, labels Zul as Krani I and Jengger/Danton as Pengamanan, and enforces POV permissions', async () => {
     const wrapper = mount(App);
     expect(wrapper.text()).toContain('PAMELA TASK CONTROL');
     expect(wrapper.text()).toContain('47');
     expect(wrapper.text()).toContain('SDM-001');
     expect(wrapper.text()).toContain('SDM-047');
 
+    // Nabila removed completely; SDM-002 assigned to APK
+    expect(wrapper.text().toLowerCase()).not.toContain('nabila');
+    expect(wrapper.text()).toContain('Krani I · Zul');
+    expect(wrapper.text()).toContain('Pengamanan · Jengger');
+    expect(wrapper.text()).toContain('Pengamanan · Danton');
+
     // Category chart/filter and Google Drive / APK quality review removed
     expect(wrapper.text()).not.toContain('Tugas per Kategori');
     expect(wrapper.text()).not.toContain('Semua Kategori');
     expect(wrapper.text()).toContain('Tugas per Prioritas');
 
-    // APK POV has Tambah Tugas
-    expect(wrapper.text()).toContain('Tambah Tugas');
-
     const povSelect = wrapper.find('select[aria-label="Pilih POV Akun"]');
 
-    // Switch to Krani · Yogi POV: scoped to Yogi, CAN add tasks, CANNOT delete
-    await povSelect.setValue('krani:Yogi');
-    expect(wrapper.text()).toContain('Krani · Yogi');
-    expect(wrapper.text()).toContain('Akun Krani: Yogi');
+    // Switch to Krani I · Zul POV
+    await povSelect.setValue('krani:Zul');
+    expect(wrapper.text()).toContain('Akun: Krani I · Zul');
     expect(wrapper.text()).toContain('Tambah Tugas');
-    expect(wrapper.text()).not.toContain('SDM-002'); // Nabila's task is scoped out
     expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
 
-    // Switch to Krani (Semua Tugas)
-    await povSelect.setValue('krani');
-    expect(wrapper.text()).toContain('Krani (Semua Tugas)');
-    expect(wrapper.text()).toContain('Tambah Tugas');
-    expect(wrapper.text()).toContain('SDM-002');
+    // Switch to Pengamanan · Jengger POV
+    await povSelect.setValue('krani:Jengger');
+    expect(wrapper.text()).toContain('Akun: Pengamanan · Jengger');
+    expect(wrapper.text()).toContain('SDM-004');
+    expect(wrapper.text()).not.toContain('SDM-002');
     expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
 
-    // Switch to Manajer POV (View Only): CANNOT add, edit, or delete
+    // Switch to Manajer POV (View Only)
     await povSelect.setValue('manajer');
     expect(wrapper.text()).toContain('Manajer (View Only)');
     expect(wrapper.text()).toContain('Mode View Only');

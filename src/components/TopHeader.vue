@@ -13,6 +13,8 @@ import {
   Shield,
 } from 'lucide-vue-next';
 
+import { getPersonRoleMeta } from '../utils/kpiEngine.js';
+
 const props = defineProps({
   activeTab: { type: String, required: true },
   referenceTodayStr: { type: String, required: true },
@@ -21,8 +23,25 @@ const props = defineProps({
   povMode: { type: String, required: true },
   povPic: { type: String, default: '' },
   povInfo: { type: Object, required: true },
-  distinctPics: { type: Array, required: true },
+  staffAccountPics: { type: Array, required: true },
 });
+
+const kraniAccounts = computed(() =>
+  props.staffAccountPics
+    .map((name) => getPersonRoleMeta(name))
+    .filter((m) => m.group === 'krani')
+    .sort((a, b) => {
+      if (a.roleTitle === 'Krani I' && b.roleTitle !== 'Krani I') return -1;
+      if (b.roleTitle === 'Krani I' && a.roleTitle !== 'Krani I') return 1;
+      return a.name.localeCompare(b.name);
+    })
+);
+
+const pengamananAccounts = computed(() =>
+  props.staffAccountPics
+    .map((name) => getPersonRoleMeta(name))
+    .filter((m) => m.group === 'pengamanan')
+);
 
 const emit = defineEmits([
   'update:activeTab',
@@ -95,14 +114,24 @@ function onPovSelect(event) {
                 <option value="manajer" class="bg-white text-[#172b24]">Manajer (View Only)</option>
                 <option value="krani" class="bg-white text-[#172b24]">Krani (Semua Tugas)</option>
               </optgroup>
-              <optgroup label="Akun Krani / PIC SDM" class="bg-[#173c31] text-white">
+              <optgroup label="Krani Personalia/SDM" class="bg-[#173c31] text-white">
                 <option
-                  v-for="pic in distinctPics"
-                  :key="pic"
-                  :value="`krani:${pic}`"
+                  v-for="acc in kraniAccounts"
+                  :key="acc.name"
+                  :value="`krani:${acc.name}`"
                   class="bg-white text-[#172b24]"
                 >
-                  Krani · {{ pic }}
+                  {{ acc.displayLabel }}
+                </option>
+              </optgroup>
+              <optgroup label="Bagian Pengamanan" class="bg-[#173c31] text-white">
+                <option
+                  v-for="acc in pengamananAccounts"
+                  :key="acc.name"
+                  :value="`krani:${acc.name}`"
+                  class="bg-white text-[#172b24]"
+                >
+                  {{ acc.displayLabel }}
                 </option>
               </optgroup>
             </select>
@@ -218,18 +247,33 @@ function onPovSelect(event) {
         </button>
         <span class="mx-1 shrink-0 text-white/25">|</span>
         <button
-          v-for="pic in distinctPics"
-          :key="pic"
+          v-for="acc in kraniAccounts"
+          :key="acc.name"
           type="button"
-          @click="emit('changePov', 'krani', pic)"
+          @click="emit('changePov', 'krani', acc.name)"
           class="shrink-0 rounded-full px-2.5 py-0.5 font-medium transition cursor-pointer"
           :class="
-            povMode === 'krani' && povInfo.pic === pic
+            povMode === 'krani' && povInfo.pic === acc.name
               ? 'bg-white text-[#16372e] font-bold shadow-xs'
               : 'bg-white/8 text-[#cfe3da] hover:bg-white/18'
           "
         >
-          Krani · {{ pic }}
+          {{ acc.displayLabel }}
+        </button>
+        <span class="mx-1 shrink-0 text-white/25">|</span>
+        <button
+          v-for="acc in pengamananAccounts"
+          :key="acc.name"
+          type="button"
+          @click="emit('changePov', 'krani', acc.name)"
+          class="shrink-0 rounded-full px-2.5 py-0.5 font-medium transition cursor-pointer"
+          :class="
+            povMode === 'krani' && povInfo.pic === acc.name
+              ? 'bg-white text-[#16372e] font-bold shadow-xs'
+              : 'bg-white/8 text-[#cfe3da] hover:bg-white/18'
+          "
+        >
+          {{ acc.displayLabel }}
         </button>
       </div>
     </div>

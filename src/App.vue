@@ -25,6 +25,7 @@ const {
   metrics,
   ranking,
   distinctPics,
+  staffAccountPics,
   availableDeadlineMonths,
   setPov,
   createTask,
@@ -172,7 +173,7 @@ async function handleImportJson(file) {
       :pov-mode="povMode"
       :pov-pic="povInfo.pic"
       :pov-info="povInfo"
-      :distinct-pics="distinctPics"
+      :staff-account-pics="staffAccountPics"
       @change-pov="setPov"
       @open-create="openCreateModal"
       @export-excel="handleExportExcel"

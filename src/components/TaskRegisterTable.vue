@@ -219,7 +219,7 @@ function triggerRowUpload(taskId, event) {
           v-else
           class="flex items-center rounded-xl border border-[#cde0d7] bg-[#f3f8f5] px-3 py-2 text-xs font-semibold text-[#1f5442]"
         >
-          Akun Krani: {{ povInfo.pic }}
+          Akun: {{ povInfo.label }}
         </div>
 
         <select

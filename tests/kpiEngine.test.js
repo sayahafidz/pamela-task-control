@@ -5,6 +5,7 @@ import {
   computeDashboardMetrics,
   computePicRanking,
   generateNextTaskId,
+  getPersonRoleMeta,
 } from '../src/utils/kpiEngine.js';
 
 describe('kpiEngine & dateUtils', () => {
@@ -60,8 +61,15 @@ describe('kpiEngine & dateUtils', () => {
     const ranking = computePicRanking(initialTasks, '2026-11-29');
     const sutrisman = ranking.find((r) => r.pic === 'Sutrisman');
     const lesmajar = ranking.find((r) => r.pic === 'Lesmajar');
+    const zul = ranking.find((r) => r.pic === 'Zul');
+    const jengger = ranking.find((r) => r.pic === 'Jengger');
+    const apk = ranking.find((r) => r.pic === 'APK');
     expect(sutrisman).toBeTruthy();
     expect(lesmajar).toBeTruthy();
+    expect(zul.roleTitle).toBe('Krani I');
+    expect(jengger.roleTitle).toBe('Pengamanan');
+    expect(apk).toBeUndefined();
+    expect(getPersonRoleMeta('Danton').displayLabel).toBe('Pengamanan · Danton');
     expect(sutrisman.total).toBeGreaterThan(5);
 
     const afterDelete = initialTasks.filter((t) => t.id !== 'SDM-010');

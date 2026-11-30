@@ -18,6 +18,31 @@ export const TASK_SOURCES = [
 
 export const TASK_PRIORITIES = ['Urgent', 'High', 'Med', 'Low'];
 
+const PENGAMANAN_PICS = new Set(['Jengger', 'Danton']);
+const KRANI_I_PICS = new Set(['Zul']);
+const NON_STAFF_PICS = new Set(['APK']);
+
+/**
+ * Resolve organizational role label & group for a person name.
+ */
+export function getPersonRoleMeta(name) {
+  const clean = String(name || '').trim();
+  if (NON_STAFF_PICS.has(clean)) {
+    return { name: clean, group: 'apk', roleTitle: 'APK', displayLabel: 'APK / Asisten' };
+  }
+  if (PENGAMANAN_PICS.has(clean)) {
+    return { name: clean, group: 'pengamanan', roleTitle: 'Pengamanan', displayLabel: `Pengamanan · ${clean}` };
+  }
+  if (KRANI_I_PICS.has(clean)) {
+    return { name: clean, group: 'krani', roleTitle: 'Krani I', displayLabel: `Krani I · ${clean}` };
+  }
+  return { name: clean, group: 'krani', roleTitle: 'Krani', displayLabel: `Krani · ${clean}` };
+}
+
+export function isStaffAccountPic(name) {
+  return Boolean(name) && !NON_STAFF_PICS.has(String(name).trim());
+}
+
 /**
  * Generate next unique SDM-NNN ID safely using max existing numeric suffix + 1.
  */
@@ -179,6 +204,7 @@ export function computePicRanking(tasks, referenceTodayStr, options = {}) {
     const inCohort = Boolean(parseDateStrUtc(task.deadline)) && task.deadline < referenceTodayStr;
 
     for (const pic of pics) {
+      if (!isStaffAccountPic(pic)) continue;
       if (!map.has(pic)) {
         map.set(pic, {
           pic,
@@ -217,6 +243,7 @@ export function computePicRanking(tasks, referenceTodayStr, options = {}) {
   return Array.from(map.values())
     .map((entry) => ({
       ...entry,
+      roleTitle: getPersonRoleMeta(entry.pic).roleTitle,
       onTimeRate:
         entry.cohortDue > 0 ? Math.round((entry.onTime / entry.cohortDue) * 1000) / 10 : null,
       completionRate:

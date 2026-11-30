@@ -11,6 +11,8 @@ import {
   computeDashboardMetrics,
   computePicRanking,
   generateNextTaskId,
+  getPersonRoleMeta,
+  isStaffAccountPic,
 } from '../utils/kpiEngine.js';
 import {
   validateUploadFile,
@@ -30,13 +32,21 @@ function cloneSeedTasks() {
   return JSON.parse(JSON.stringify(initialTasks));
 }
 
+function migrateLegacyTasks(list) {
+  return list.map((t) => ({
+    ...t,
+    pics: (t.pics || []).map((p) => (String(p).trim().toLowerCase() === 'nabila' ? 'APK' : p)),
+  }));
+}
+
 const persisted = typeof window !== 'undefined' ? loadPersistedState() : null;
 
-const tasks = ref(persisted?.tasks?.length ? persisted.tasks : cloneSeedTasks());
+const tasks = ref(persisted?.tasks?.length ? migrateLegacyTasks(persisted.tasks) : cloneSeedTasks());
 const referenceTodayStr = ref(persisted?.referenceTodayStr || getJakartaDateStr());
 const rawMode = persisted?.povMode || 'apk';
 const povMode = ref(rawMode === 'pic' ? 'krani' : rawMode); // 'apk' | 'manajer' | 'krani'
-const povPic = ref(persisted?.povPic || ''); // '' = semua tugas krani, atau nama PIC spesifik
+const rawPovPic = persisted?.povPic || '';
+const povPic = ref(String(rawPovPic).trim().toLowerCase() === 'nabila' ? '' : rawPovPic); // '' = semua tugas krani, atau nama PIC spesifik
 const rankingMonth = ref('');
 const attachmentsById = reactive({});
 const toasts = ref([]);
@@ -92,6 +102,10 @@ export function useTaskStore() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   });
 
+  const staffAccountPics = computed(() =>
+    distinctPics.value.filter((pic) => isStaffAccountPic(pic))
+  );
+
   const povInfo = computed(() => {
     if (povMode.value === 'manajer') {
       return {
@@ -110,13 +124,14 @@ export function useTaskStore() {
     }
     if (povMode.value === 'krani') {
       const activePic =
-        povPic.value && distinctPics.value.includes(povPic.value) ? povPic.value : '';
+        povPic.value && staffAccountPics.value.includes(povPic.value) ? povPic.value : '';
+      const meta = activePic ? getPersonRoleMeta(activePic) : null;
       return {
         mode: 'krani',
         pic: activePic,
-        label: activePic ? `Krani · ${activePic}` : 'Krani (Semua Tugas)',
-        description: activePic
-          ? `Akun Krani ${activePic}: dapat menambah tugas, mengatur progres, dan mengunggah dokumen.`
+        label: meta ? meta.displayLabel : 'Krani (Semua Tugas)',
+        description: meta
+          ? `Akun ${meta.displayLabel}: dapat menambah tugas, mengatur progres, dan mengunggah dokumen.`
           : 'Akses Krani: dapat menambah tugas baru, mengatur progres pekerjaan, dan mengunggah dokumen.',
         canCreateTask: true,
         canEditFullTask: false,
@@ -183,10 +198,10 @@ export function useTaskStore() {
     if (mode === 'krani' || mode === 'pic') {
       povMode.value = 'krani';
       povPic.value = picName || '';
-      pushToast(
-        povPic.value ? `Beralih ke POV: Krani · ${povPic.value}` : 'Beralih ke POV: Krani (Semua Tugas)',
-        'info'
-      );
+      const label = povPic.value
+        ? getPersonRoleMeta(povPic.value).displayLabel
+        : 'Krani (Semua Tugas)';
+      pushToast(`Beralih ke POV: ${label}`, 'info');
       return;
     }
     povMode.value = mode === 'manajer' ? 'manajer' : 'apk';
@@ -524,6 +539,7 @@ export function useTaskStore() {
     metrics,
     ranking,
     distinctPics,
+    staffAccountPics,
     availableDeadlineMonths,
     setPov,
     createTask,
