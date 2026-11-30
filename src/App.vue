@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import LoginView from './components/LoginView.vue';
 import TopHeader from './components/TopHeader.vue';
 import DashboardOverview from './components/DashboardOverview.vue';
 import TaskRegisterTable from './components/TaskRegisterTable.vue';
@@ -16,6 +17,8 @@ import { exportTasksToExcel, importTasksFromExcel } from './services/excelServic
 const {
   tasks,
   scopedTasks,
+  currentUser,
+  accountsRoster,
   povMode,
   povInfo,
   referenceTodayStr,
@@ -27,6 +30,8 @@ const {
   distinctPics,
   staffAccountPics,
   availableDeadlineMonths,
+  login,
+  logout,
   setPov,
   createTask,
   updateTask,
@@ -60,6 +65,16 @@ const confirmState = ref({
   danger: false,
   onConfirm: null,
 });
+
+function handleLoginSubmit({ username, pin, onError }) {
+  const res = login(username, pin);
+  if (!res.ok) {
+    onError(res.error);
+  } else {
+    activeTab.value = 'dashboard';
+    quickFilter.value = 'all';
+  }
+}
 
 function handleQuickFilterFromDashboard(filterId) {
   quickFilter.value = filterId;
@@ -164,114 +179,127 @@ async function handleImportJson(file) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f3f6f4] text-[#172b24]">
-    <TopHeader
-      v-model:active-tab="activeTab"
-      v-model:reference-today-str="referenceTodayStr"
-      :overdue-count="metrics.overdueCount"
-      :h1-count="metrics.h1Count"
-      :pov-mode="povMode"
-      :pov-pic="povInfo.pic"
-      :pov-info="povInfo"
-      :staff-account-pics="staffAccountPics"
-      @change-pov="setPov"
-      @open-create="openCreateModal"
-      @export-excel="handleExportExcel"
+  <Transition name="tab-fade" mode="out-in">
+    <LoginView
+      v-if="!currentUser"
+      key="login-screen"
+      :accounts-roster="accountsRoster"
+      @login="handleLoginSubmit"
     />
 
-    <main class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
-      <Transition name="tab-fade" mode="out-in">
-        <div :key="`${activeTab}-${povInfo.label}`" class="space-y-5">
-          <template v-if="activeTab === 'dashboard'">
-            <DashboardOverview
-              :metrics="metrics"
-              :reference-today-str="referenceTodayStr"
-              :pov-info="povInfo"
-              @quick-filter="handleQuickFilterFromDashboard"
-            />
+    <div v-else key="app-shell" class="min-h-screen bg-[#f3f6f4] text-[#172b24]">
+      <TopHeader
+        v-model:active-tab="activeTab"
+        v-model:reference-today-str="referenceTodayStr"
+        :overdue-count="metrics.overdueCount"
+        :h1-count="metrics.h1Count"
+        :current-user="currentUser"
+        :pov-mode="povMode"
+        :pov-pic="povInfo.pic"
+        :pov-info="povInfo"
+        :staff-account-pics="staffAccountPics"
+        @change-pov="setPov"
+        @open-create="openCreateModal"
+        @export-excel="handleExportExcel"
+        @logout="logout"
+      />
 
-            <TaskRegisterTable
-              v-model:quick-filter="quickFilter"
+      <main class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
+        <Transition name="tab-fade" mode="out-in">
+          <div :key="`${activeTab}-${povInfo.label}`" class="space-y-5">
+            <template v-if="activeTab === 'dashboard'">
+              <DashboardOverview
+                :metrics="metrics"
+                :reference-today-str="referenceTodayStr"
+                :pov-info="povInfo"
+                @quick-filter="handleQuickFilterFromDashboard"
+              />
+
+              <TaskRegisterTable
+                v-model:quick-filter="quickFilter"
+                :tasks="scopedTasks"
+                :reference-today-str="referenceTodayStr"
+                :distinct-pics="distinctPics"
+                :attachments-by-id="attachmentsById"
+                :pov-info="povInfo"
+                @toggle-complete="toggleCompleteCheckbox"
+                @inline-status="inlineUpdateStatus"
+                @inline-priority="inlineUpdatePriority"
+                @edit-task="openEditModal"
+                @detail-task="detailTask = $event"
+                @delete-task="requestDeleteTask"
+                @upload-file="handleRowUpload"
+                @download-attachment="handleDownloadAttachment"
+              />
+            </template>
+
+            <DeadlineMonitorView
+              v-else-if="activeTab === 'monitor'"
               :tasks="scopedTasks"
               :reference-today-str="referenceTodayStr"
-              :distinct-pics="distinctPics"
-              :attachments-by-id="attachmentsById"
               :pov-info="povInfo"
-              @toggle-complete="toggleCompleteCheckbox"
-              @inline-status="inlineUpdateStatus"
-              @inline-priority="inlineUpdatePriority"
+              @mark-complete="(id) => inlineUpdateStatus(id, 'Selesai')"
               @edit-task="openEditModal"
-              @detail-task="detailTask = $event"
-              @delete-task="requestDeleteTask"
-              @upload-file="handleRowUpload"
-              @download-attachment="handleDownloadAttachment"
             />
-          </template>
 
-          <DeadlineMonitorView
-            v-else-if="activeTab === 'monitor'"
-            :tasks="scopedTasks"
-            :reference-today-str="referenceTodayStr"
-            :pov-info="povInfo"
-            @mark-complete="(id) => inlineUpdateStatus(id, 'Selesai')"
-            @edit-task="openEditModal"
-          />
+            <PicRankingView
+              v-else-if="activeTab === 'ranking'"
+              v-model:ranking-month="rankingMonth"
+              :ranking="ranking"
+              :weekly-trend="metrics.weeklyTrend"
+              :available-months="availableDeadlineMonths"
+              :pov-info="povInfo"
+            />
 
-          <PicRankingView
-            v-else-if="activeTab === 'ranking'"
-            v-model:ranking-month="rankingMonth"
-            :ranking="ranking"
-            :weekly-trend="metrics.weeklyTrend"
-            :available-months="availableDeadlineMonths"
-            :pov-info="povInfo"
-          />
+            <GuideAndToolsView
+              v-else-if="activeTab === 'guide'"
+              :total-tasks="tasks.length"
+              :reference-today-str="referenceTodayStr"
+              :pov-info="povInfo"
+              :current-user="currentUser"
+              :accounts-roster="accountsRoster"
+              @export-excel="handleExportExcel"
+              @import-excel="handleImportExcel"
+              @export-json="exportJsonBackup"
+              @import-json="handleImportJson"
+              @request-reset="requestResetSeed"
+            />
+          </div>
+        </Transition>
+      </main>
 
-          <GuideAndToolsView
-            v-else-if="activeTab === 'guide'"
-            :total-tasks="tasks.length"
-            :reference-today-str="referenceTodayStr"
-            :pov-info="povInfo"
-            @export-excel="handleExportExcel"
-            @import-excel="handleImportExcel"
-            @export-json="exportJsonBackup"
-            @import-json="handleImportJson"
-            @request-reset="requestResetSeed"
-          />
-        </div>
-      </Transition>
-    </main>
+      <TaskFormModal
+        :open="formModalOpen"
+        :editing-task="editingTask"
+        :distinct-pics="distinctPics"
+        :attachments-by-id="attachmentsById"
+        :reference-today-str="referenceTodayStr"
+        :pov-info="povInfo"
+        @close="formModalOpen = false"
+        @save="handleSaveForm"
+        @remove-attachment="removeAttachment"
+      />
 
-    <TaskFormModal
-      :open="formModalOpen"
-      :editing-task="editingTask"
-      :distinct-pics="distinctPics"
-      :attachments-by-id="attachmentsById"
-      :reference-today-str="referenceTodayStr"
-      :pov-info="povInfo"
-      @close="formModalOpen = false"
-      @save="handleSaveForm"
-      @remove-attachment="removeAttachment"
-    />
+      <TaskDetailModal
+        :task="detailTask"
+        :attachments-by-id="attachmentsById"
+        :pov-info="povInfo"
+        @close="detailTask = null"
+        @download-attachment="handleDownloadAttachment"
+        @edit-task="openEditModal"
+      />
 
-    <TaskDetailModal
-      :task="detailTask"
-      :attachments-by-id="attachmentsById"
-      :pov-info="povInfo"
-      @close="detailTask = null"
-      @download-attachment="handleDownloadAttachment"
-      @edit-task="openEditModal"
-    />
+      <ConfirmModal
+        :open="confirmState.open"
+        :title="confirmState.title"
+        :message="confirmState.message"
+        :confirm-text="confirmState.confirmText"
+        :danger="confirmState.danger"
+        @cancel="confirmState.open = false"
+        @confirm="confirmState.onConfirm && confirmState.onConfirm()"
+      />
+    </div>
+  </Transition>
 
-    <ConfirmModal
-      :open="confirmState.open"
-      :title="confirmState.title"
-      :message="confirmState.message"
-      :confirm-text="confirmState.confirmText"
-      :danger="confirmState.danger"
-      @cancel="confirmState.open = false"
-      @confirm="confirmState.onConfirm && confirmState.onConfirm()"
-    />
-
-    <ToastContainer :toasts="toasts" @dismiss="dismissToast" />
-  </div>
+  <ToastContainer :toasts="toasts" @dismiss="dismissToast" />
 </template>

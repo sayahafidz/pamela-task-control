@@ -11,6 +11,7 @@ import {
   UserCheck,
   Eye,
   Shield,
+  LogOut,
 } from 'lucide-vue-next';
 
 import { getPersonRoleMeta } from '../utils/kpiEngine.js';
@@ -20,6 +21,7 @@ const props = defineProps({
   referenceTodayStr: { type: String, required: true },
   overdueCount: { type: Number, default: 0 },
   h1Count: { type: Number, default: 0 },
+  currentUser: { type: Object, required: true },
   povMode: { type: String, required: true },
   povPic: { type: String, default: '' },
   povInfo: { type: Object, required: true },
@@ -49,6 +51,7 @@ const emit = defineEmits([
   'changePov',
   'openCreate',
   'exportExcel',
+  'logout',
 ]);
 
 const tabs = [
@@ -99,10 +102,19 @@ function onPovSelect(event) {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- POV Account Selector -->
-          <label class="flex w-full min-w-0 items-center gap-1.5 rounded-lg bg-[#122d25] px-2.5 py-1.5 text-xs text-white ring-1 ring-[#c89b3c]/60 sm:w-auto">
-            <UserCheck class="h-3.5 w-3.5 shrink-0 text-[#e8c670]" />
-            <span class="shrink-0 font-semibold text-[#f3d996]">POV:</span>
+          <!-- Logged-in Account Badge -->
+          <div class="flex items-center gap-1.5 rounded-lg bg-[#122d25] px-2.5 py-1.5 text-xs text-white ring-1 ring-white/20">
+            <UserCheck class="h-3.5 w-3.5 shrink-0 text-[#86e0be]" />
+            <span class="font-semibold">{{ currentUser.label }}</span>
+            <span class="font-mono text-[10px] text-[#b4d1c5]">(@{{ currentUser.username }})</span>
+          </div>
+
+          <!-- POV Account Preview Selector (APK only) -->
+          <label
+            v-if="currentUser.mode === 'apk'"
+            class="flex w-full min-w-0 items-center gap-1.5 rounded-lg bg-[#122d25] px-2.5 py-1.5 text-xs text-white ring-1 ring-[#c89b3c]/60 sm:w-auto"
+          >
+            <span class="shrink-0 font-semibold text-[#f3d996]">Pratinjau POV:</span>
             <select
               :value="selectedPovValue"
               @change="onPovSelect"
@@ -167,6 +179,16 @@ function onPovSelect(event) {
             <Plus class="h-4 w-4" />
             <span>Tambah Tugas</span>
           </button>
+
+          <button
+            type="button"
+            @click="emit('logout')"
+            title="Keluar / Ganti Akun"
+            class="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-2 text-xs font-semibold text-[#ffd8d5] ring-1 ring-white/15 transition hover:bg-[#b83b35] hover:text-white active:scale-95 cursor-pointer"
+          >
+            <LogOut class="h-3.5 w-3.5" />
+            <span>Keluar</span>
+          </button>
         </div>
       </div>
 
@@ -205,8 +227,8 @@ function onPovSelect(event) {
       </nav>
     </div>
 
-    <!-- Quick Account POV Switcher Strip -->
-    <div class="border-t border-white/10 bg-[#122e26]/90">
+    <!-- Quick Account POV Switcher Strip (APK only) -->
+    <div v-if="currentUser.mode === 'apk'" class="border-t border-white/10 bg-[#122e26]/90">
       <div class="table-scroll mx-auto flex max-w-[1440px] flex-nowrap items-center gap-1.5 overflow-x-auto px-4 py-2 text-[11px] whitespace-nowrap sm:flex-wrap sm:overflow-visible sm:px-6">
         <span class="mr-1 shrink-0 font-semibold text-[#b8d4c8]">Pilih Cepat POV:</span>
         <button

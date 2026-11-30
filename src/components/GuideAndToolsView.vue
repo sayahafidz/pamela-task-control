@@ -8,12 +8,15 @@ import {
   Save,
   BookOpen,
   ShieldCheck,
+  Users,
 } from 'lucide-vue-next';
 
 defineProps({
   totalTasks: { type: Number, required: true },
   referenceTodayStr: { type: String, required: true },
   povInfo: { type: Object, required: true },
+  currentUser: { type: Object, required: true },
+  accountsRoster: { type: Array, required: true },
 });
 
 const emit = defineEmits([
@@ -161,6 +164,46 @@ function onJsonChosen(event) {
             </span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- APK Account Roster Reference -->
+    <section
+      v-if="currentUser.mode === 'apk'"
+      class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#dce6e0]"
+    >
+      <div class="flex items-center gap-2 border-b border-[#e5ede9] pb-3">
+        <Users class="h-4 w-4 text-[#245447]" />
+        <div>
+          <h3 class="text-sm font-bold text-[#172b24]">Daftar Username &amp; PIN Awal Akun SDM (Khusus APK)</h3>
+          <p class="text-xs text-[#5b6f67]">Bagikan username dan PIN ini kepada masing-masing personil untuk login besok.</p>
+        </div>
+      </div>
+      <div class="table-scroll mt-3 overflow-x-auto">
+        <table class="w-full min-w-[560px] border-collapse text-left text-xs">
+          <thead>
+            <tr class="bg-[#245447] text-white">
+              <th class="px-3 py-2 font-semibold">Nama / Akun</th>
+              <th class="px-3 py-2 font-semibold">Peran</th>
+              <th class="px-3 py-2 font-semibold">Username</th>
+              <th class="px-3 py-2 font-semibold">PIN Awal</th>
+              <th class="px-3 py-2 font-semibold">Hak Akses</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#e6eeea]">
+            <tr v-for="acc in accountsRoster" :key="acc.username" class="hover:bg-[#f6faf8]">
+              <td class="px-3 py-2 font-bold text-[#172b24]">{{ acc.displayName }}</td>
+              <td class="px-3 py-2 text-[#3a554b]">{{ acc.roleTitle }}</td>
+              <td class="px-3 py-2 font-mono font-bold text-[#245447]">{{ acc.username }}</td>
+              <td class="px-3 py-2 font-mono font-semibold text-[#172b24]">{{ acc.defaultPin }}</td>
+              <td class="px-3 py-2 text-[#4e655d]">
+                <span v-if="acc.mode === 'apk'">All Access (Tambah, Edit, Hapus, Kelola Data)</span>
+                <span v-else-if="acc.mode === 'manajer'">View Only</span>
+                <span v-else>Tambah Tugas, Atur Progres, Upload Dokumen</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

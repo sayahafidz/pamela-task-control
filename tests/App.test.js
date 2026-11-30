@@ -8,47 +8,58 @@ vi.mock('vue-chartjs', () => ({
 }));
 
 import App from '../src/App.vue';
+import { useTaskStore } from '../src/composables/useTaskStore.js';
 
 beforeEach(() => {
   window.localStorage.clear();
+  const store = useTaskStore();
+  store.logout();
 });
 
-describe('App integration & POV permissions', () => {
-  it('omits Nabila, labels Zul as Krani I and Jengger/Danton as Pengamanan, and enforces POV permissions', async () => {
+async function submitLogin(wrapper, username, pin) {
+  await wrapper.find('#login-username').setValue(username);
+  await wrapper.find('#login-pin').setValue(pin);
+  await wrapper.find('form').trigger('submit.prevent');
+}
+
+describe('App integration, login, & POV permissions', () => {
+  it('shows login screen initially, rejects invalid PIN, and enforces per-account permissions', async () => {
     const wrapper = mount(App);
     expect(wrapper.text()).toContain('PAMELA TASK CONTROL');
-    expect(wrapper.text()).toContain('47');
+    expect(wrapper.find('#login-username').exists()).toBe(true);
+
+    // Wrong PIN fails
+    await submitLogin(wrapper, 'apk', '0000');
+    expect(wrapper.text()).toContain('PIN tidak sesuai.');
+
+    // Login as APK (All Access + POV preview)
+    await submitLogin(wrapper, 'apk', '1000');
     expect(wrapper.text()).toContain('SDM-001');
     expect(wrapper.text()).toContain('SDM-047');
-
-    // Nabila removed completely; SDM-002 assigned to APK
-    expect(wrapper.text().toLowerCase()).not.toContain('nabila');
-    expect(wrapper.text()).toContain('Krani I · Zul');
-    expect(wrapper.text()).toContain('Pengamanan · Jengger');
-    expect(wrapper.text()).toContain('Pengamanan · Danton');
-
-    // Category chart/filter and Google Drive / APK quality review removed
-    expect(wrapper.text()).not.toContain('Tugas per Kategori');
-    expect(wrapper.text()).not.toContain('Semua Kategori');
-    expect(wrapper.text()).toContain('Tugas per Prioritas');
-
-    const povSelect = wrapper.find('select[aria-label="Pilih POV Akun"]');
-
-    // Switch to Krani I · Zul POV
-    await povSelect.setValue('krani:Zul');
-    expect(wrapper.text()).toContain('Akun: Krani I · Zul');
     expect(wrapper.text()).toContain('Tambah Tugas');
+    expect(wrapper.text().toLowerCase()).not.toContain('nabila');
+    expect(wrapper.find('select[aria-label="Pilih POV Akun"]').exists()).toBe(true);
+
+    // Logout -> Login as Zul (Krani I)
+    await wrapper.find('button[title="Keluar / Ganti Akun"]').trigger('click');
+    expect(wrapper.find('#login-username').exists()).toBe(true);
+
+    await submitLogin(wrapper, 'zul', '3001');
+    expect(wrapper.text()).toContain('Krani I · Zul');
+    expect(wrapper.text()).toContain('Tambah Tugas');
+    expect(wrapper.find('select[aria-label="Pilih POV Akun"]').exists()).toBe(false);
     expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
 
-    // Switch to Pengamanan · Jengger POV
-    await povSelect.setValue('krani:Jengger');
-    expect(wrapper.text()).toContain('Akun: Pengamanan · Jengger');
+    // Logout -> Login as Jengger (Pengamanan)
+    await wrapper.find('button[title="Keluar / Ganti Akun"]').trigger('click');
+    await submitLogin(wrapper, 'jengger', '4002');
+    expect(wrapper.text()).toContain('Pengamanan · Jengger');
     expect(wrapper.text()).toContain('SDM-004');
     expect(wrapper.text()).not.toContain('SDM-002');
-    expect(wrapper.find('button[title="Hapus Tugas"]').exists()).toBe(false);
 
-    // Switch to Manajer POV (View Only)
-    await povSelect.setValue('manajer');
+    // Logout -> Login as Manajer (View Only)
+    await wrapper.find('button[title="Keluar / Ganti Akun"]').trigger('click');
+    await submitLogin(wrapper, 'manajer', '2000');
     expect(wrapper.text()).toContain('Manajer (View Only)');
     expect(wrapper.text()).toContain('Mode View Only');
     expect(wrapper.text()).not.toContain('Tambah Tugas');

@@ -27,6 +27,11 @@ import {
   saveAttachmentRecord,
   savePersistedState,
 } from '../services/storageService.js';
+import {
+  PILOT_ACCOUNTS,
+  authenticateAccount,
+  hashPinClient,
+} from '../utils/accounts.js';
 
 function cloneSeedTasks() {
   return JSON.parse(JSON.stringify(initialTasks));
@@ -43,6 +48,8 @@ const persisted = typeof window !== 'undefined' ? loadPersistedState() : null;
 
 const tasks = ref(persisted?.tasks?.length ? migrateLegacyTasks(persisted.tasks) : cloneSeedTasks());
 const referenceTodayStr = ref(persisted?.referenceTodayStr || getJakartaDateStr());
+const currentUser = ref(persisted?.currentUser || null);
+const customPinMap = ref(persisted?.customPinMap || {});
 const rawMode = persisted?.povMode || 'apk';
 const povMode = ref(rawMode === 'pic' ? 'krani' : rawMode); // 'apk' | 'manajer' | 'krani'
 const rawPovPic = persisted?.povPic || '';
@@ -78,13 +85,15 @@ async function hydrateAttachments() {
 if (typeof window !== 'undefined') {
   hydrateAttachments();
   watch(
-    [tasks, referenceTodayStr, povMode, povPic],
+    [tasks, referenceTodayStr, povMode, povPic, currentUser, customPinMap],
     () => {
       savePersistedState({
         tasks: tasks.value,
         referenceTodayStr: referenceTodayStr.value,
         povMode: povMode.value,
         povPic: povPic.value,
+        currentUser: currentUser.value,
+        customPinMap: customPinMap.value,
       });
     },
     { deep: true }
@@ -106,8 +115,20 @@ export function useTaskStore() {
     distinctPics.value.filter((pic) => isStaffAccountPic(pic))
   );
 
+  const activeMode = computed(() => {
+    if (!currentUser.value) return povMode.value;
+    if (currentUser.value.mode === 'apk') return povMode.value; // APK can preview other POVs
+    return currentUser.value.mode;
+  });
+
+  const activePicName = computed(() => {
+    if (!currentUser.value) return povPic.value;
+    if (currentUser.value.mode === 'apk') return povPic.value;
+    return currentUser.value.pic || '';
+  });
+
   const povInfo = computed(() => {
-    if (povMode.value === 'manajer') {
+    if (activeMode.value === 'manajer') {
       return {
         mode: 'manajer',
         pic: '',
@@ -122,9 +143,11 @@ export function useTaskStore() {
         isReadOnly: true,
       };
     }
-    if (povMode.value === 'krani') {
+    if (activeMode.value === 'krani') {
       const activePic =
-        povPic.value && staffAccountPics.value.includes(povPic.value) ? povPic.value : '';
+        activePicName.value && staffAccountPics.value.includes(activePicName.value)
+          ? activePicName.value
+          : '';
       const meta = activePic ? getPersonRoleMeta(activePic) : null;
       return {
         mode: 'krani',
@@ -194,7 +217,45 @@ export function useTaskStore() {
       .filter(Boolean);
   }
 
+  function login(username, pin) {
+    const result = authenticateAccount(username, pin, customPinMap.value);
+    if (!result.ok) {
+      return result;
+    }
+    currentUser.value = result.user;
+    povMode.value = result.user.mode;
+    povPic.value = result.user.pic || '';
+    pushToast(`Selamat datang, ${result.user.label}!`);
+    return result;
+  }
+
+  function logout() {
+    currentUser.value = null;
+    povMode.value = 'apk';
+    povPic.value = '';
+    pushToast('Anda telah keluar dari akun.', 'info');
+  }
+
+  function updateAccountPin(username, newPin) {
+    if (currentUser.value?.mode !== 'apk') {
+      throw new Error('Hanya APK yang dapat mengubah PIN akun.');
+    }
+    const cleanPin = String(newPin || '').trim();
+    if (cleanPin.length < 4) {
+      throw new Error('PIN minimal 4 karakter.');
+    }
+    customPinMap.value = {
+      ...customPinMap.value,
+      [username]: hashPinClient(cleanPin),
+    };
+    pushToast(`PIN untuk username "${username}" berhasil diperbarui.`);
+  }
+
   function setPov(mode, picName = '') {
+    if (currentUser.value && currentUser.value.mode !== 'apk') {
+      pushToast('Ganti akun melalui tombol Keluar untuk berpindah POV.', 'info');
+      return;
+    }
     if (mode === 'krani' || mode === 'pic') {
       povMode.value = 'krani';
       povPic.value = picName || '';
@@ -529,8 +590,10 @@ export function useTaskStore() {
   return {
     tasks,
     scopedTasks,
-    povMode,
-    povPic,
+    currentUser,
+    accountsRoster: PILOT_ACCOUNTS,
+    povMode: activeMode,
+    povPic: activePicName,
     povInfo,
     referenceTodayStr,
     rankingMonth,
@@ -541,6 +604,9 @@ export function useTaskStore() {
     distinctPics,
     staffAccountPics,
     availableDeadlineMonths,
+    login,
+    logout,
+    updateAccountPin,
     setPov,
     createTask,
     updateTask,
