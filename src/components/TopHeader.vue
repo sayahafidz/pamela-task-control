@@ -12,6 +12,8 @@ import {
   Eye,
   Shield,
   LogOut,
+  RefreshCw,
+  Cloud,
 } from 'lucide-vue-next';
 
 import { getPersonRoleMeta } from '../utils/kpiEngine.js';
@@ -26,6 +28,10 @@ const props = defineProps({
   povPic: { type: String, default: '' },
   povInfo: { type: Object, required: true },
   staffAccountPics: { type: Array, required: true },
+  cloudSyncState: {
+    type: Object,
+    default: () => ({ mode: 'local', status: 'local', isSyncing: false, lastSyncedAt: '', error: '' }),
+  },
 });
 
 const kraniAccounts = computed(() =>
@@ -52,6 +58,7 @@ const emit = defineEmits([
   'openCreate',
   'exportExcel',
   'logout',
+  'syncCloud',
 ]);
 
 const tabs = [
@@ -178,6 +185,32 @@ function onPovSelect(event) {
           >
             <Plus class="h-4 w-4" />
             <span>Tambah Tugas</span>
+          </button>
+
+          <button
+            v-if="cloudSyncState?.mode === 'cloud'"
+            type="button"
+            @click="emit('syncCloud')"
+            :disabled="cloudSyncState.isSyncing"
+            :title="cloudSyncState.error ? `Error: ${cloudSyncState.error}` : 'Sinkronkan ulang dari Cloud'"
+            class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold ring-1 transition active:scale-95 cursor-pointer disabled:opacity-70"
+            :class="
+              cloudSyncState.status === 'error'
+                ? 'bg-[#b83b35]/30 text-[#ffd8d5] ring-[#f29b96]/40 hover:bg-[#b83b35]/50'
+                : 'bg-white/10 text-[#d8efe5] ring-white/15 hover:bg-white/20'
+            "
+          >
+            <RefreshCw v-if="cloudSyncState.isSyncing" class="h-3.5 w-3.5 animate-spin" />
+            <Cloud v-else class="h-3.5 w-3.5" :class="cloudSyncState.status === 'synced' ? 'text-[#86e0be]' : ''" />
+            <span class="hidden sm:inline">
+              {{
+                cloudSyncState.isSyncing
+                  ? 'Sinkron...'
+                  : cloudSyncState.status === 'error'
+                    ? 'Gagal Sinkron'
+                    : 'Cloud Sync'
+              }}
+            </span>
           </button>
 
           <button

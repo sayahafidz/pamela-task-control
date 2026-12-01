@@ -27,6 +27,22 @@ import {
   saveAttachmentRecord,
   savePersistedState,
 } from '../services/storageService.js';
+import { isSupabaseEnabled } from '../services/supabaseClient.js';
+import {
+  createCloudTask,
+  deleteCloudAttachment,
+  deleteCloudTask,
+  downloadCloudAttachmentBlob,
+  fetchCloudSnapshot,
+  replaceCloudTasks,
+  resolveUploadMime,
+  saveCloudCustomPinMap,
+  sortTasksNewestFirst,
+  subscribeCloudChanges,
+  updateCloudTask,
+  uploadCloudAttachment,
+  upsertCloudTasks,
+} from '../services/supabaseSyncService.js';
 import {
   PILOT_ACCOUNTS,
   authenticateAccount,
@@ -58,7 +74,17 @@ const rankingMonth = ref('');
 const attachmentsById = reactive({});
 const toasts = ref([]);
 
+const cloudSyncState = reactive({
+  mode: isSupabaseEnabled ? 'cloud' : 'local',
+  status: isSupabaseEnabled ? 'connecting' : 'local',
+  isSyncing: false,
+  lastSyncedAt: '',
+  error: '',
+});
+
 let toastSeq = 0;
+let activeSyncPromise = null;
+let cloudListenersInitialized = false;
 
 export function pushToast(message, type = 'success') {
   const id = ++toastSeq;
@@ -72,8 +98,30 @@ export function dismissToast(id) {
   toasts.value = toasts.value.filter((t) => t.id !== id);
 }
 
-async function hydrateAttachments() {
-  const items = await listAttachmentMetadata();
+function upsertTaskInList(task) {
+  if (!task?.id) return;
+  const normalized = migrateLegacyTasks([task])[0];
+  const idx = tasks.value.findIndex((t) => t.id === normalized.id);
+  if (idx >= 0) {
+    tasks.value[idx] = normalized;
+  } else {
+    tasks.value = sortTasksNewestFirst([normalized, ...tasks.value]);
+  }
+}
+
+function removeTaskFromList(taskId) {
+  if (!taskId) return;
+  const idx = tasks.value.findIndex((t) => t.id === taskId);
+  if (idx >= 0) {
+    const removed = tasks.value[idx];
+    for (const attId of removed.attachmentIds || []) {
+      delete attachmentsById[attId];
+    }
+    tasks.value.splice(idx, 1);
+  }
+}
+
+function replaceAttachmentsRegistry(items) {
   for (const key of Object.keys(attachmentsById)) {
     delete attachmentsById[key];
   }
@@ -82,8 +130,117 @@ async function hydrateAttachments() {
   }
 }
 
+async function hydrateLocalAttachments() {
+  const items = await listAttachmentMetadata();
+  replaceAttachmentsRegistry(items);
+}
+
+export async function syncFromCloud({ silent = true } = {}) {
+  if (!isSupabaseEnabled) return;
+  if (activeSyncPromise) return activeSyncPromise;
+
+  cloudSyncState.isSyncing = true;
+  if (cloudSyncState.status === 'error') {
+    cloudSyncState.status = 'connecting';
+  }
+
+  activeSyncPromise = (async () => {
+    try {
+      const snapshot = await fetchCloudSnapshot();
+      tasks.value = sortTasksNewestFirst(migrateLegacyTasks(snapshot.tasks));
+      replaceAttachmentsRegistry(snapshot.attachments);
+      if (snapshot.customPinMap && Object.keys(snapshot.customPinMap).length > 0) {
+        customPinMap.value = snapshot.customPinMap;
+      }
+      cloudSyncState.status = 'synced';
+      cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+      cloudSyncState.error = '';
+      if (!silent) {
+        pushToast(`Data disinkronkan (${tasks.value.length} tugas).`);
+      }
+    } catch (err) {
+      cloudSyncState.status = 'error';
+      cloudSyncState.error = err?.message || 'Gagal terhubung ke Supabase.';
+      if (!silent) {
+        pushToast(`Gagal sinkronisasi cloud: ${cloudSyncState.error}`, 'error');
+      }
+    } finally {
+      cloudSyncState.isSyncing = false;
+      activeSyncPromise = null;
+    }
+  })();
+
+  return activeSyncPromise;
+}
+
+function initCloudSync() {
+  if (!isSupabaseEnabled || cloudListenersInitialized) return;
+  cloudListenersInitialized = true;
+  let hasSubscribedOnce = false;
+
+  syncFromCloud({ silent: true });
+
+  try {
+    subscribeCloudChanges({
+      onTaskUpsert: (incomingTask) => {
+        upsertTaskInList(incomingTask);
+        cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+      },
+      onTaskDelete: (deletedId) => {
+        removeTaskFromList(deletedId);
+        cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+      },
+      onAttachmentUpsert: (meta) => {
+        if (meta?.id) {
+          attachmentsById[meta.id] = meta;
+        }
+      },
+      onAttachmentDelete: (deletedId) => {
+        if (deletedId) {
+          delete attachmentsById[deletedId];
+        }
+      },
+      onPinMapUpdate: (pinMap) => {
+        customPinMap.value = pinMap;
+      },
+      onStatusChange: (status) => {
+        if (status === 'SUBSCRIBED') {
+          cloudSyncState.status = 'synced';
+          cloudSyncState.error = '';
+          if (hasSubscribedOnce) {
+            syncFromCloud({ silent: true });
+          }
+          hasSubscribedOnce = true;
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          cloudSyncState.status = 'error';
+        }
+      },
+    });
+  } catch (err) {
+    cloudSyncState.status = 'error';
+    cloudSyncState.error = err?.message || 'Realtime tidak tersedia.';
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncFromCloud({ silent: true });
+      }
+    });
+  }
+
+  window.addEventListener('online', () => {
+    syncFromCloud({ silent: true });
+  });
+}
+
 if (typeof window !== 'undefined') {
-  hydrateAttachments();
+  if (isSupabaseEnabled) {
+    initCloudSync();
+  } else {
+    hydrateLocalAttachments();
+  }
+
   watch(
     [tasks, referenceTodayStr, povMode, povPic, currentUser, customPinMap],
     () => {
@@ -217,6 +374,10 @@ export function useTaskStore() {
       .filter(Boolean);
   }
 
+  function getActorUsername() {
+    return currentUser.value?.username || povInfo.value.pic || povInfo.value.mode || '';
+  }
+
   function login(username, pin) {
     const result = authenticateAccount(username, pin, customPinMap.value);
     if (!result.ok) {
@@ -225,6 +386,9 @@ export function useTaskStore() {
     currentUser.value = result.user;
     povMode.value = result.user.mode;
     povPic.value = result.user.pic || '';
+    if (isSupabaseEnabled) {
+      syncFromCloud({ silent: true });
+    }
     pushToast(`Selamat datang, ${result.user.label}!`);
     return result;
   }
@@ -236,7 +400,7 @@ export function useTaskStore() {
     pushToast('Anda telah keluar dari akun.', 'info');
   }
 
-  function updateAccountPin(username, newPin) {
+  async function updateAccountPin(username, newPin) {
     if (currentUser.value?.mode !== 'apk') {
       throw new Error('Hanya APK yang dapat mengubah PIN akun.');
     }
@@ -244,10 +408,14 @@ export function useTaskStore() {
     if (cleanPin.length < 4) {
       throw new Error('PIN minimal 4 karakter.');
     }
-    customPinMap.value = {
+    const nextMap = {
       ...customPinMap.value,
       [username]: hashPinClient(cleanPin),
     };
+    if (isSupabaseEnabled) {
+      await saveCloudCustomPinMap(nextMap);
+    }
+    customPinMap.value = nextMap;
     pushToast(`PIN untuk username "${username}" berhasil diperbarui.`);
   }
 
@@ -284,7 +452,7 @@ export function useTaskStore() {
     }
   }
 
-  function createTask(payload) {
+  async function createTask(payload) {
     if (!povInfo.value.canCreateTask) {
       throw new Error('Mode Manajer hanya dapat melihat data dan tidak dapat menambah tugas.');
     }
@@ -295,7 +463,6 @@ export function useTaskStore() {
       throw new Error('Nama tugas, PIC, dan deadline wajib diisi.');
     }
 
-    const id = generateNextTaskId(tasks.value);
     const status = TASK_STATUSES.includes(payload.status) ? payload.status : 'Belum Mulai';
     const source = TASK_SOURCES.includes(payload.source) ? payload.source : 'Lainnya';
     const priority = TASK_PRIORITIES.includes(payload.priority) ? payload.priority : 'Med';
@@ -304,35 +471,49 @@ export function useTaskStore() {
         ? String(payload.completedDate || referenceTodayStr.value).trim()
         : '';
     const now = getJakartaTimestamp();
+    const actor = getActorUsername();
 
-    const newTask = {
-      id,
+    const draftTask = {
+      id: generateNextTaskId(tasks.value),
       name,
       pics,
       source,
+      category: String(payload.category || '').trim(),
       priority,
       enteredDate: String(payload.enteredDate || referenceTodayStr.value).trim(),
       deadline,
       status,
       completedDate,
+      links: [],
       attachmentIds: [],
       notes: String(payload.notes || '').trim(),
+      apkQualityNote: '',
       history: [
         {
           at: now,
           field: 'Dibuat',
           oldValue: '',
           newValue: `${status} (Deadline: ${deadline})`,
+          by: actor,
         },
       ],
+      createdBy: actor,
+      updatedBy: actor,
       updatedAt: now,
     };
 
-    tasks.value.unshift(newTask);
-    return newTask;
+    if (isSupabaseEnabled) {
+      const created = await createCloudTask(draftTask, actor);
+      upsertTaskInList(created);
+      cloudSyncState.lastSyncedAt = now;
+      return created;
+    }
+
+    tasks.value.unshift(draftTask);
+    return draftTask;
   }
 
-  function updateTask(id, payload) {
+  async function updateTask(id, payload) {
     const idx = tasks.value.findIndex((t) => t.id === id);
     if (idx === -1) throw new Error(`Tugas ${id} tidak ditemukan.`);
 
@@ -378,6 +559,7 @@ export function useTaskStore() {
     }
 
     const now = getJakartaTimestamp();
+    const actor = getActorUsername();
     const history = [...(existing.history || [])];
 
     const trackField = (label, oldVal, newVal) => {
@@ -387,6 +569,7 @@ export function useTaskStore() {
           field: label,
           oldValue: String(oldVal || '—'),
           newValue: String(newVal || '—'),
+          by: actor,
         });
       }
     };
@@ -396,7 +579,7 @@ export function useTaskStore() {
     trackField('Tanggal Selesai', existing.completedDate, completedDate);
     trackField('PIC', (existing.pics || []).join(', '), pics.join(', '));
 
-    tasks.value[idx] = {
+    const updatedTask = {
       ...existing,
       name,
       pics,
@@ -409,42 +592,55 @@ export function useTaskStore() {
       notes:
         payload.notes !== undefined ? String(payload.notes || '').trim() : existing.notes,
       history: history.slice(0, 50),
+      updatedBy: actor,
       updatedAt: now,
     };
 
+    if (isSupabaseEnabled) {
+      const saved = await updateCloudTask(updatedTask, actor);
+      upsertTaskInList(saved);
+      cloudSyncState.lastSyncedAt = now;
+      return saved;
+    }
+
+    tasks.value[idx] = updatedTask;
     return tasks.value[idx];
   }
 
-  function inlineUpdateStatus(id, newStatus) {
+  async function inlineUpdateStatus(id, newStatus) {
     const task = tasks.value.find((t) => t.id === id);
     if (!task) return;
     try {
-      updateTask(id, {
+      await updateTask(id, {
         status: newStatus,
         completedDate: newStatus === 'Selesai' ? task.completedDate || referenceTodayStr.value : '',
       });
       pushToast(`Status ${id} diperbarui menjadi "${newStatus}".`);
     } catch (err) {
-      pushToast(err.message, 'error');
+      pushToast(err.message || 'Gagal memperbarui status.', 'error');
     }
   }
 
-  function inlineUpdatePriority(id, newPriority) {
+  async function inlineUpdatePriority(id, newPriority) {
     const task = tasks.value.find((t) => t.id === id);
     if (!task) return;
     if (!povInfo.value.canEditFullTask) {
       pushToast('Prioritas tugas hanya dapat diubah oleh POV APK / Asisten.', 'error');
       return;
     }
-    updateTask(id, { priority: newPriority });
-    pushToast(`Prioritas ${id} diubah ke ${newPriority}.`);
+    try {
+      await updateTask(id, { priority: newPriority });
+      pushToast(`Prioritas ${id} diubah ke ${newPriority}.`);
+    } catch (err) {
+      pushToast(err.message || 'Gagal memperbarui prioritas.', 'error');
+    }
   }
 
-  function toggleCompleteCheckbox(id) {
+  async function toggleCompleteCheckbox(id) {
     const task = tasks.value.find((t) => t.id === id);
     if (!task) return;
     const nextStatus = task.status === 'Selesai' ? 'Dalam Proses' : 'Selesai';
-    inlineUpdateStatus(id, nextStatus);
+    await inlineUpdateStatus(id, nextStatus);
   }
 
   async function deleteTask(id) {
@@ -455,13 +651,26 @@ export function useTaskStore() {
     const idx = tasks.value.findIndex((t) => t.id === id);
     if (idx === -1) return false;
     const task = tasks.value[idx];
-    for (const attId of task.attachmentIds || []) {
-      await deleteAttachmentRecord(attId);
-      delete attachmentsById[attId];
+    const metas = (task.attachmentIds || []).map((attId) => attachmentsById[attId]).filter(Boolean);
+
+    try {
+      if (isSupabaseEnabled) {
+        await deleteCloudTask(id, metas);
+        removeTaskFromList(id);
+        cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+      } else {
+        for (const attId of task.attachmentIds || []) {
+          await deleteAttachmentRecord(attId);
+          delete attachmentsById[attId];
+        }
+        tasks.value.splice(idx, 1);
+      }
+      pushToast(`Tugas ${id} berhasil dihapus.`, 'info');
+      return true;
+    } catch (err) {
+      pushToast(err.message || 'Gagal menghapus tugas.', 'error');
+      return false;
     }
-    tasks.value.splice(idx, 1);
-    pushToast(`Tugas ${id} berhasil dihapus.`, 'info');
-    return true;
   }
 
   async function uploadTaskFile(taskId, file) {
@@ -479,13 +688,36 @@ export function useTaskStore() {
         ? crypto.randomUUID()
         : `att_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
+    const mime = resolveUploadMime(file);
+    const now = getJakartaTimestamp();
+    const actor = getActorUsername();
+
+    if (isSupabaseEnabled) {
+      const { meta, task: updatedTask } = await uploadCloudAttachment(
+        task,
+        file,
+        {
+          id: attId,
+          name: validation.safeName,
+          uploadedAt: now,
+        },
+        actor
+      );
+      attachmentsById[attId] = meta;
+      if (updatedTask) {
+        upsertTaskInList(updatedTask);
+      }
+      cloudSyncState.lastSyncedAt = now;
+      return attachmentsById[attId];
+    }
+
     const record = {
       id: attId,
       taskId,
       name: validation.safeName,
-      mime: file.type || 'application/octet-stream',
+      mime,
       size: file.size,
-      uploadedAt: getJakartaTimestamp(),
+      uploadedAt: now,
       blob: file,
     };
 
@@ -500,19 +732,33 @@ export function useTaskStore() {
     };
 
     task.attachmentIds = [...(task.attachmentIds || []), attId];
-    task.updatedAt = getJakartaTimestamp();
+    task.updatedAt = now;
     return attachmentsById[attId];
   }
 
   async function downloadAttachment(attachmentId) {
-    const record = await getAttachmentRecord(attachmentId);
-    if (!record || !record.blob) {
-      throw new Error('Lampiran tidak ditemukan di penyimpanan lokal browser.');
+    const meta = attachmentsById[attachmentId];
+    let blob = null;
+    let fileName = meta?.name || 'lampiran';
+
+    if (isSupabaseEnabled && meta?.storagePath) {
+      blob = await downloadCloudAttachmentBlob(meta.storagePath);
+    } else {
+      const record = await getAttachmentRecord(attachmentId);
+      if (record?.blob) {
+        blob = record.blob;
+        fileName = record.name;
+      }
     }
-    const url = URL.createObjectURL(record.blob);
+
+    if (!blob) {
+      throw new Error('Lampiran tidak ditemukan di penyimpanan cloud maupun lokal.');
+    }
+
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = record.name;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -521,25 +767,65 @@ export function useTaskStore() {
 
   async function removeAttachment(taskId, attachmentId) {
     const task = tasks.value.find((t) => t.id === taskId);
+    const meta = attachmentsById[attachmentId];
+    const actor = getActorUsername();
+    const now = getJakartaTimestamp();
+
     if (task) {
       assertCanModifyTask(task);
+    }
+
+    if (isSupabaseEnabled) {
+      const updatedTask = await deleteCloudAttachment(
+        task,
+        attachmentId,
+        meta?.storagePath || '',
+        actor,
+        now
+      );
+      if (updatedTask) {
+        upsertTaskInList(updatedTask);
+      }
+      delete attachmentsById[attachmentId];
+      cloudSyncState.lastSyncedAt = now;
+      return;
+    }
+
+    if (task) {
       task.attachmentIds = (task.attachmentIds || []).filter((id) => id !== attachmentId);
-      task.updatedAt = getJakartaTimestamp();
+      task.updatedAt = now;
     }
     await deleteAttachmentRecord(attachmentId);
     delete attachmentsById[attachmentId];
   }
 
-  function applyImportedTasks(importedTasks, mode = 'replace') {
+  async function applyImportedTasks(importedTasks, mode = 'replace') {
+    const actor = getActorUsername();
+    let nextTasks;
     if (mode === 'replace') {
-      tasks.value = importedTasks;
+      nextTasks = importedTasks;
+      if (isSupabaseEnabled) {
+        await replaceCloudTasks(nextTasks, actor);
+        replaceAttachmentsRegistry([]);
+      }
     } else {
       const byId = new Map(tasks.value.map((t) => [t.id, t]));
+      const mergedItems = [];
       for (const item of importedTasks) {
         const prev = byId.get(item.id);
-        byId.set(item.id, prev ? { ...item, attachmentIds: prev.attachmentIds || [] } : item);
+        const merged = prev ? { ...item, attachmentIds: prev.attachmentIds || [] } : item;
+        byId.set(item.id, merged);
+        mergedItems.push(merged);
       }
-      tasks.value = Array.from(byId.values());
+      nextTasks = sortTasksNewestFirst(Array.from(byId.values()));
+      if (isSupabaseEnabled) {
+        await upsertCloudTasks(mergedItems, actor);
+      }
+    }
+
+    tasks.value = nextTasks;
+    if (isSupabaseEnabled) {
+      cloudSyncState.lastSyncedAt = getJakartaTimestamp();
     }
     pushToast(`${importedTasks.length} tugas berhasil diimpor (${mode === 'replace' ? 'ganti semua' : 'gabung'}).`);
   }
@@ -569,7 +855,13 @@ export function useTaskStore() {
     if (!parsed || !Array.isArray(parsed.tasks)) {
       throw new Error('Format file backup JSON tidak valid.');
     }
-    tasks.value = parsed.tasks;
+    const actor = getActorUsername();
+    if (isSupabaseEnabled) {
+      await replaceCloudTasks(parsed.tasks, actor);
+      replaceAttachmentsRegistry([]);
+      cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+    }
+    tasks.value = sortTasksNewestFirst(migrateLegacyTasks(parsed.tasks));
     if (parsed.referenceTodayStr) {
       referenceTodayStr.value = parsed.referenceTodayStr;
     }
@@ -577,12 +869,15 @@ export function useTaskStore() {
   }
 
   async function resetToSeed() {
+    const seeded = cloneSeedTasks();
+    if (isSupabaseEnabled) {
+      await replaceCloudTasks(seeded, getActorUsername());
+      cloudSyncState.lastSyncedAt = getJakartaTimestamp();
+    }
     clearPersistedState();
     await clearAllAttachmentRecords();
-    for (const key of Object.keys(attachmentsById)) {
-      delete attachmentsById[key];
-    }
-    tasks.value = cloneSeedTasks();
+    replaceAttachmentsRegistry([]);
+    tasks.value = sortTasksNewestFirst(seeded);
     referenceTodayStr.value = getJakartaDateStr();
     pushToast('Data berhasil dikembalikan ke 47 tugas awal Excel.', 'info');
   }
@@ -599,6 +894,7 @@ export function useTaskStore() {
     rankingMonth,
     attachmentsById,
     toasts,
+    cloudSyncState,
     metrics,
     ranking,
     distinctPics,
@@ -608,6 +904,7 @@ export function useTaskStore() {
     logout,
     updateAccountPin,
     setPov,
+    syncFromCloud,
     createTask,
     updateTask,
     inlineUpdateStatus,

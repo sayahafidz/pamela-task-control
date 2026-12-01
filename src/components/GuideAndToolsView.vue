@@ -52,9 +52,9 @@ function onJsonChosen(event) {
     <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#dce6e0]">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5ede9] pb-3">
         <div>
-          <h2 class="text-base font-bold text-[#172b24]">Manajemen Data Excel &amp; Backup Lokal</h2>
+          <h2 class="text-base font-bold text-[#172b24]">Manajemen Data Excel &amp; Sinkronisasi Cloud</h2>
           <p class="text-xs text-[#5b6f67]">
-            Aplikasi berjalan 100% statis di browser (GitHub Pages). Perubahan tugas tersimpan otomatis di <code>localStorage</code> dan file lampiran di <code>IndexedDB</code>.
+            Data tugas dan lampiran tersinkronisasi otomatis secara <strong>real-time via Supabase Cloud</strong> untuk seluruh akun dan perangkat (laptop maupun HP). Export/Import Excel &amp; JSON tetap tersedia untuk cadangan.
           </p>
         </div>
         <span class="rounded-full bg-[#e5f1ec] px-3 py-1 text-xs font-bold text-[#1d5442] tabular-nums">
@@ -145,7 +145,7 @@ function onJsonChosen(event) {
               <span class="text-sm">Reset ke Data Awal Excel</span>
             </div>
             <p class="mt-1 text-xs leading-relaxed text-[#6b4845]">
-              Mengembalikan 47 data awal gabungan (<code>SDM-001</code> s.d. <code>SDM-047</code>) dan menghapus perubahan lokal browser.
+              Mengembalikan 47 data awal gabungan (<code>SDM-001</code> s.d. <code>SDM-047</code>) di database cloud.
             </p>
           </div>
 

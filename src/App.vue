@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import LoginView from './components/LoginView.vue';
 import TopHeader from './components/TopHeader.vue';
 import DashboardOverview from './components/DashboardOverview.vue';
@@ -25,6 +25,7 @@ const {
   rankingMonth,
   attachmentsById,
   toasts,
+  cloudSyncState,
   metrics,
   ranking,
   distinctPics,
@@ -33,6 +34,7 @@ const {
   login,
   logout,
   setPov,
+  syncFromCloud,
   createTask,
   updateTask,
   inlineUpdateStatus,
@@ -54,9 +56,15 @@ const activeTab = ref('dashboard');
 const quickFilter = ref('all');
 
 const formModalOpen = ref(false);
-const editingTask = ref(null);
-const detailTask = ref(null);
+const editingTaskId = ref(null);
+const detailTaskId = ref(null);
 
+const editingTask = computed(() =>
+  editingTaskId.value ? tasks.value.find((t) => t.id === editingTaskId.value) || null : null
+);
+const detailTask = computed(() =>
+  detailTaskId.value ? tasks.value.find((t) => t.id === detailTaskId.value) || null : null
+);
 const confirmState = ref({
   open: false,
   title: '',
@@ -81,18 +89,18 @@ function handleQuickFilterFromDashboard(filterId) {
 }
 
 function openCreateModal() {
-  editingTask.value = null;
+  editingTaskId.value = null;
   formModalOpen.value = true;
 }
 
 function openEditModal(task) {
-  editingTask.value = task;
+  editingTaskId.value = task?.id || null;
   formModalOpen.value = true;
 }
 
 async function handleSaveForm({ id, payload, files }) {
   try {
-    const saved = id ? updateTask(id, payload) : createTask(payload);
+    const saved = id ? await updateTask(id, payload) : await createTask(payload);
     for (const file of files || []) {
       await uploadTaskFile(saved.id, file);
     }
@@ -124,7 +132,7 @@ function requestDeleteTask(task) {
   confirmState.value = {
     open: true,
     title: `Hapus Tugas ${task.id}?`,
-    message: `Tugas "${task.name}" beserta lampiran lokalnya akan dihapus dari browser.`,
+    message: `Tugas "${task.name}" beserta lampirannya akan dihapus permanen.`,
     confirmText: 'Hapus Tugas',
     danger: true,
     onConfirm: async () => {
@@ -138,7 +146,7 @@ function requestResetSeed() {
   confirmState.value = {
     open: true,
     title: 'Reset ke Data Awal Excel?',
-    message: 'Semua perubahan lokal dan lampiran di browser akan diganti dengan 47 tugas awal SDM-001 s.d. SDM-047.',
+    message: 'Seluruh data tugas saat ini akan diganti dengan 47 tugas awal SDM-001 s.d. SDM-047.',
     confirmText: 'Ya, Reset Data',
     danger: true,
     onConfirm: async () => {
@@ -160,7 +168,7 @@ async function handleExportExcel() {
 async function handleImportExcel(file, mode) {
   try {
     const result = await importTasksFromExcel(file);
-    applyImportedTasks(result.tasks, mode);
+    await applyImportedTasks(result.tasks, mode);
     if (result.warnings.length > 0) {
       pushToast(result.warnings[0], 'info');
     }
@@ -198,9 +206,11 @@ async function handleImportJson(file) {
         :pov-pic="povInfo.pic"
         :pov-info="povInfo"
         :staff-account-pics="staffAccountPics"
+        :cloud-sync-state="cloudSyncState"
         @change-pov="setPov"
         @open-create="openCreateModal"
         @export-excel="handleExportExcel"
+        @sync-cloud="() => syncFromCloud({ silent: false })"
         @logout="logout"
       />
 
@@ -226,7 +236,7 @@ async function handleImportJson(file) {
                 @inline-status="inlineUpdateStatus"
                 @inline-priority="inlineUpdatePriority"
                 @edit-task="openEditModal"
-                @detail-task="detailTask = $event"
+                @detail-task="detailTaskId = $event?.id || null"
                 @delete-task="requestDeleteTask"
                 @upload-file="handleRowUpload"
                 @download-attachment="handleDownloadAttachment"
@@ -284,7 +294,7 @@ async function handleImportJson(file) {
         :task="detailTask"
         :attachments-by-id="attachmentsById"
         :pov-info="povInfo"
-        @close="detailTask = null"
+        @close="detailTaskId = null"
         @download-attachment="handleDownloadAttachment"
         @edit-task="openEditModal"
       />
