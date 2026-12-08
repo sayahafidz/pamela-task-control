@@ -172,7 +172,7 @@ function triggerRowUpload(taskId, event) {
             Menampilkan <strong class="tabular-nums text-[#245447]">{{ filteredTasks.length }}</strong> dari
             <strong class="tabular-nums">{{ tasks.length }}</strong> tugas
             <span v-if="povInfo.isReadOnly"> · Mode View Only (hanya lihat data)</span>
-            <span v-else-if="povInfo.mode === 'krani'"> · Dapat tambah tugas, atur progres &amp; upload dokumen</span>
+            <span v-else-if="povInfo.mode === 'krani'"> · Dapat tambah tugas, ganti judul, atur progres &amp; upload dokumen (tanpa hapus)</span>
             <span v-else> · All access: tambah, edit, atur status/prioritas, upload dokumen &amp; hapus</span>
           </p>
         </div>
@@ -367,7 +367,7 @@ function triggerRowUpload(taskId, event) {
               type="button"
               @click="emit('editTask', task)"
               class="rounded-lg p-1.5 text-[#245447] ring-1 ring-[#dce6e0]"
-              :aria-label="povInfo.canEditFullTask ? 'Edit tugas' : 'Atur progres tugas'"
+              :aria-label="povInfo.canEditFullTask ? 'Edit tugas' : 'Edit judul & progres tugas'"
             >
               <Pencil class="h-3.5 w-3.5" />
             </button>
@@ -568,7 +568,7 @@ function triggerRowUpload(taskId, event) {
                   v-if="povInfo.canUpdateProgress"
                   type="button"
                   @click="emit('editTask', task)"
-                  :title="povInfo.canEditFullTask ? 'Edit Tugas' : 'Atur Progres & Upload Dokumen'"
+                  :title="povInfo.canEditFullTask ? 'Edit Tugas' : 'Edit Judul, Progres & Upload Dokumen'"
                   class="rounded-lg p-1.5 text-[#245447] transition hover:bg-[#e4efe9] cursor-pointer"
                 >
                   <Pencil class="h-3.5 w-3.5" />

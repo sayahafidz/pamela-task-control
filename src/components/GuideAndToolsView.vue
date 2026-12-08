@@ -199,7 +199,7 @@ function onJsonChosen(event) {
               <td class="px-3 py-2 text-[#4e655d]">
                 <span v-if="acc.mode === 'apk'">All Access (Tambah, Edit, Hapus, Kelola Data)</span>
                 <span v-else-if="acc.mode === 'manajer'">View Only</span>
-                <span v-else>Tambah Tugas, Atur Progres, Upload Dokumen</span>
+                <span v-else>Tambah Tugas, Ganti Judul, Atur Progres, Upload Dokumen (Tanpa Hapus)</span>
               </td>
             </tr>
           </tbody>

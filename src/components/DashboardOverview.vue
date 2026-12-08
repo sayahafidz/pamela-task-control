@@ -18,6 +18,7 @@ ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 const props = defineProps({
   metrics: { type: Object, required: true },
   referenceTodayStr: { type: String, required: true },
+  isViewingCustomDate: { type: Boolean, default: false },
   povInfo: { type: Object, required: true },
 });
 
@@ -113,7 +114,9 @@ const assigneeChartOptions = {
     <!-- Card 1: Today's Date + Total Tugas + Cohort On-Time KPI -->
     <div class="animate-card-enter stagger-1 card-interactive flex flex-col justify-between gap-2.5 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-[#dce6e0] xl:col-span-2">
       <div class="rounded-xl bg-[#f5f8f6] px-3 py-2.5 text-center ring-1 ring-[#e3ece7]">
-        <div class="text-[11px] font-semibold tracking-wide text-[#516860] uppercase">Hari Ini</div>
+        <div class="text-[11px] font-semibold tracking-wide text-[#516860] uppercase">
+          {{ isViewingCustomDate ? 'Tanggal Acuan' : 'Hari Ini' }}
+        </div>
         <div class="mt-0.5 text-sm font-semibold text-[#1d3a30] capitalize">{{ calendar.monthName }} {{ calendar.year }}</div>
         <div class="text-xs font-medium text-[#b83b35] capitalize">{{ calendar.weekdayName }}</div>
         <div class="mt-0.5 text-3xl font-extrabold leading-none text-[#172b24] tabular-nums">{{ calendar.dayNumber }}</div>

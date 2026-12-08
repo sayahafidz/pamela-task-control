@@ -21,6 +21,8 @@ import { getPersonRoleMeta } from '../utils/kpiEngine.js';
 const props = defineProps({
   activeTab: { type: String, required: true },
   referenceTodayStr: { type: String, required: true },
+  liveTodayStr: { type: String, default: '' },
+  isViewingCustomDate: { type: Boolean, default: false },
   overdueCount: { type: Number, default: 0 },
   h1Count: { type: Number, default: 0 },
   currentUser: { type: Object, required: true },
@@ -54,6 +56,7 @@ const pengamananAccounts = computed(() =>
 const emit = defineEmits([
   'update:activeTab',
   'update:referenceTodayStr',
+  'resetReferenceDate',
   'changePov',
   'openCreate',
   'exportExcel',
@@ -156,17 +159,35 @@ function onPovSelect(event) {
             </select>
           </label>
 
-          <label class="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs text-[#e2efe9] ring-1 ring-white/15">
-            <CalendarDays class="h-3.5 w-3.5 text-[#e8c670]" />
-            <span class="hidden sm:inline">Tgl. Acuan:</span>
-            <input
-              type="date"
-              :value="referenceTodayStr"
-              @change="emit('update:referenceTodayStr', $event.target.value)"
-              class="bg-transparent text-xs font-medium text-white outline-none [color-scheme:dark]"
-              aria-label="Tanggal acuan evaluasi KPI"
-            />
-          </label>
+          <div
+            class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs ring-1 transition"
+            :class="
+              isViewingCustomDate
+                ? 'bg-[#c89b3c]/20 text-[#f8e6b4] ring-[#c89b3c]/60'
+                : 'bg-white/10 text-[#e2efe9] ring-white/15'
+            "
+          >
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <CalendarDays class="h-3.5 w-3.5 text-[#e8c670]" />
+              <span class="hidden sm:inline">{{ isViewingCustomDate ? 'Tgl. Acuan:' : 'Hari Ini:' }}</span>
+              <input
+                type="date"
+                :value="referenceTodayStr"
+                @change="emit('update:referenceTodayStr', $event.target.value)"
+                class="bg-transparent text-xs font-medium text-white outline-none [color-scheme:dark]"
+                aria-label="Tanggal acuan evaluasi KPI"
+              />
+            </label>
+            <button
+              v-if="isViewingCustomDate"
+              type="button"
+              @click="emit('resetReferenceDate')"
+              title="Kembali ke tanggal hari ini (real-time)"
+              class="rounded bg-[#c89b3c] px-1.5 py-0.5 text-[10px] font-bold text-[#152d25] transition hover:bg-[#d8ab4c] active:scale-95 cursor-pointer"
+            >
+              Hari Ini
+            </button>
+          </div>
 
           <button
             type="button"

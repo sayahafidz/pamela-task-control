@@ -3,6 +3,7 @@ import initialTasks from '../data/initialTasks.json';
 import {
   getJakartaDateStr,
   getJakartaTimestamp,
+  parseDateStrUtc,
 } from '../utils/dateUtils.js';
 import {
   TASK_PRIORITIES,
@@ -63,7 +64,10 @@ function migrateLegacyTasks(list) {
 const persisted = typeof window !== 'undefined' ? loadPersistedState() : null;
 
 const tasks = ref(persisted?.tasks?.length ? migrateLegacyTasks(persisted.tasks) : cloneSeedTasks());
-const referenceTodayStr = ref(persisted?.referenceTodayStr || getJakartaDateStr());
+const liveTodayStr = ref(getJakartaDateStr());
+const referenceTodayStr = ref(liveTodayStr.value);
+const isManualReferenceDate = ref(false);
+const isViewingCustomDate = computed(() => referenceTodayStr.value !== liveTodayStr.value);
 const currentUser = ref(persisted?.currentUser || null);
 const customPinMap = ref(persisted?.customPinMap || {});
 const rawMode = persisted?.povMode || 'apk';
@@ -85,6 +89,35 @@ const cloudSyncState = reactive({
 let toastSeq = 0;
 let activeSyncPromise = null;
 let cloudListenersInitialized = false;
+let liveClockInitialized = false;
+
+export function syncLiveDate() {
+  const today = getJakartaDateStr();
+  liveTodayStr.value = today;
+  if (!isManualReferenceDate.value && referenceTodayStr.value !== today) {
+    referenceTodayStr.value = today;
+  }
+}
+
+export function setReferenceDate(nextDateStr) {
+  const today = getJakartaDateStr();
+  liveTodayStr.value = today;
+  const trimmed = String(nextDateStr || '').trim();
+  if (!trimmed || !parseDateStrUtc(trimmed)) {
+    referenceTodayStr.value = today;
+    isManualReferenceDate.value = false;
+    return;
+  }
+  referenceTodayStr.value = trimmed;
+  isManualReferenceDate.value = trimmed !== today;
+}
+
+export function resetReferenceDateToToday() {
+  const today = getJakartaDateStr();
+  liveTodayStr.value = today;
+  referenceTodayStr.value = today;
+  isManualReferenceDate.value = false;
+}
 
 export function pushToast(message, type = 'success') {
   const id = ++toastSeq;
@@ -234,7 +267,22 @@ function initCloudSync() {
   });
 }
 
+function initLiveClock() {
+  if (typeof window === 'undefined' || liveClockInitialized) return;
+  liveClockInitialized = true;
+  window.setInterval(syncLiveDate, 30000);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncLiveDate();
+      }
+    });
+  }
+  window.addEventListener('focus', syncLiveDate);
+}
+
 if (typeof window !== 'undefined') {
+  initLiveClock();
   if (isSupabaseEnabled) {
     initCloudSync();
   } else {
@@ -242,11 +290,10 @@ if (typeof window !== 'undefined') {
   }
 
   watch(
-    [tasks, referenceTodayStr, povMode, povPic, currentUser, customPinMap],
+    [tasks, povMode, povPic, currentUser, customPinMap],
     () => {
       savePersistedState({
         tasks: tasks.value,
-        referenceTodayStr: referenceTodayStr.value,
         povMode: povMode.value,
         povPic: povPic.value,
         currentUser: currentUser.value,
@@ -293,6 +340,7 @@ export function useTaskStore() {
         description: 'Hanya melihat dashboard KPI, daftar tugas, deadline monitor, dan ranking PIC (tanpa ubah/hapus data).',
         canCreateTask: false,
         canEditFullTask: false,
+        canEditTitle: false,
         canUpdateProgress: false,
         canUploadDocument: false,
         canDeleteTask: false,
@@ -311,10 +359,11 @@ export function useTaskStore() {
         pic: activePic,
         label: meta ? meta.displayLabel : 'Krani (Semua Tugas)',
         description: meta
-          ? `Akun ${meta.displayLabel}: dapat menambah tugas, mengatur progres, dan mengunggah dokumen.`
-          : 'Akses Krani: dapat menambah tugas baru, mengatur progres pekerjaan, dan mengunggah dokumen.',
+          ? `Akun ${meta.displayLabel}: dapat menambah tugas, ganti judul, mengatur progres, dan mengunggah dokumen (tanpa hapus).`
+          : 'Akses Krani: dapat menambah tugas baru, ganti judul, mengatur progres pekerjaan, dan mengunggah dokumen (tanpa hapus).',
         canCreateTask: true,
         canEditFullTask: false,
+        canEditTitle: true,
         canUpdateProgress: true,
         canUploadDocument: true,
         canDeleteTask: false,
@@ -329,6 +378,7 @@ export function useTaskStore() {
       description: 'Akses penuh: menambah, mengedit seluruh detail tugas, menghapus, memonitor KPI, dan mengelola data.',
       canCreateTask: true,
       canEditFullTask: true,
+      canEditTitle: true,
       canUpdateProgress: true,
       canUploadDocument: true,
       canDeleteTask: true,
@@ -386,6 +436,7 @@ export function useTaskStore() {
     currentUser.value = result.user;
     povMode.value = result.user.mode;
     povPic.value = result.user.pic || '';
+    resetReferenceDateToToday();
     if (isSupabaseEnabled) {
       syncFromCloud({ silent: true });
     }
@@ -397,6 +448,7 @@ export function useTaskStore() {
     currentUser.value = null;
     povMode.value = 'apk';
     povPic.value = '';
+    resetReferenceDateToToday();
     pushToast('Anda telah keluar dari akun.', 'info');
   }
 
@@ -521,7 +573,8 @@ export function useTaskStore() {
     assertCanModifyTask(existing);
 
     const isFullEdit = povInfo.value.canEditFullTask;
-    const name = isFullEdit ? String(payload.name ?? existing.name).trim() : existing.name;
+    const canEditTitle = isFullEdit || povInfo.value.canEditTitle;
+    const name = canEditTitle ? String(payload.name ?? existing.name).trim() : existing.name;
     const pics = isFullEdit
       ? payload.pics !== undefined
         ? normalizePics(payload.pics)
@@ -574,6 +627,7 @@ export function useTaskStore() {
       }
     };
 
+    trackField('Judul Tugas', existing.name, name);
     trackField('Status', existing.status, status);
     trackField('Deadline', existing.deadline, deadline);
     trackField('Tanggal Selesai', existing.completedDate, completedDate);
@@ -766,6 +820,9 @@ export function useTaskStore() {
   }
 
   async function removeAttachment(taskId, attachmentId) {
+    if (!povInfo.value.canDeleteTask) {
+      throw new Error('Hanya POV APK / Asisten yang dapat menghapus dokumen tersimpan.');
+    }
     const task = tasks.value.find((t) => t.id === taskId);
     const meta = attachmentsById[attachmentId];
     const actor = getActorUsername();
@@ -862,9 +919,6 @@ export function useTaskStore() {
       cloudSyncState.lastSyncedAt = getJakartaTimestamp();
     }
     tasks.value = sortTasksNewestFirst(migrateLegacyTasks(parsed.tasks));
-    if (parsed.referenceTodayStr) {
-      referenceTodayStr.value = parsed.referenceTodayStr;
-    }
     pushToast(`Backup JSON berhasil dipulihkan (${parsed.tasks.length} tugas).`);
   }
 
@@ -878,7 +932,7 @@ export function useTaskStore() {
     await clearAllAttachmentRecords();
     replaceAttachmentsRegistry([]);
     tasks.value = sortTasksNewestFirst(seeded);
-    referenceTodayStr.value = getJakartaDateStr();
+    resetReferenceDateToToday();
     pushToast('Data berhasil dikembalikan ke 47 tugas awal Excel.', 'info');
   }
 
@@ -890,7 +944,12 @@ export function useTaskStore() {
     povMode: activeMode,
     povPic: activePicName,
     povInfo,
+    liveTodayStr,
     referenceTodayStr,
+    isViewingCustomDate,
+    setReferenceDate,
+    resetReferenceDateToToday,
+    syncLiveDate,
     rankingMonth,
     attachmentsById,
     toasts,

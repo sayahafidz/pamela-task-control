@@ -115,7 +115,7 @@ const emit = defineEmits(['close', 'downloadAttachment', 'editTask']);
               @click="emit('editTask', task); emit('close')"
               class="rounded-xl bg-[#245447] px-4 py-2 text-xs font-bold text-white hover:bg-[#193d33] cursor-pointer"
             >
-              {{ povInfo.canEditFullTask ? 'Edit Tugas' : 'Atur Progres' }}
+              {{ povInfo.canEditFullTask ? 'Edit Tugas' : 'Edit Judul & Progres' }}
             </button>
             <button
               type="button"

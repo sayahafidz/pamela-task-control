@@ -21,7 +21,9 @@ const {
   accountsRoster,
   povMode,
   povInfo,
+  liveTodayStr,
   referenceTodayStr,
+  isViewingCustomDate,
   rankingMonth,
   attachmentsById,
   toasts,
@@ -34,6 +36,8 @@ const {
   login,
   logout,
   setPov,
+  setReferenceDate,
+  resetReferenceDateToToday,
   syncFromCloud,
   createTask,
   updateTask,
@@ -128,6 +132,15 @@ async function handleDownloadAttachment(attachmentId) {
   }
 }
 
+async function handleRemoveAttachment(taskId, attachmentId) {
+  try {
+    await removeAttachment(taskId, attachmentId);
+    pushToast('Lampiran berhasil dihapus.', 'info');
+  } catch (err) {
+    pushToast(err.message || 'Gagal menghapus lampiran.', 'error');
+  }
+}
+
 function requestDeleteTask(task) {
   confirmState.value = {
     open: true,
@@ -198,7 +211,9 @@ async function handleImportJson(file) {
     <div v-else key="app-shell" class="min-h-screen bg-[#f3f6f4] text-[#172b24]">
       <TopHeader
         v-model:active-tab="activeTab"
-        v-model:reference-today-str="referenceTodayStr"
+        :reference-today-str="referenceTodayStr"
+        :live-today-str="liveTodayStr"
+        :is-viewing-custom-date="isViewingCustomDate"
         :overdue-count="metrics.overdueCount"
         :h1-count="metrics.h1Count"
         :current-user="currentUser"
@@ -207,6 +222,8 @@ async function handleImportJson(file) {
         :pov-info="povInfo"
         :staff-account-pics="staffAccountPics"
         :cloud-sync-state="cloudSyncState"
+        @update:reference-today-str="setReferenceDate"
+        @reset-reference-date="resetReferenceDateToToday"
         @change-pov="setPov"
         @open-create="openCreateModal"
         @export-excel="handleExportExcel"
@@ -221,6 +238,7 @@ async function handleImportJson(file) {
               <DashboardOverview
                 :metrics="metrics"
                 :reference-today-str="referenceTodayStr"
+                :is-viewing-custom-date="isViewingCustomDate"
                 :pov-info="povInfo"
                 @quick-filter="handleQuickFilterFromDashboard"
               />
@@ -287,7 +305,7 @@ async function handleImportJson(file) {
         :pov-info="povInfo"
         @close="formModalOpen = false"
         @save="handleSaveForm"
-        @remove-attachment="removeAttachment"
+        @remove-attachment="handleRemoveAttachment"
       />
 
       <TaskDetailModal

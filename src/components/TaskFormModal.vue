@@ -32,9 +32,12 @@ const form = reactive({
 const pendingFiles = ref([]);
 const formError = ref('');
 
-// When creating a new task, both APK and Krani can fill all fields; when editing an existing task, only APK has full edit rights.
+// When creating a new task, both APK and Krani can fill all fields; when editing an existing task, Krani can rename title & update progress, while only APK has full edit rights.
 const canEditCoreFields = computed(
   () => !props.editingTask || props.povInfo.canEditFullTask
+);
+const canEditTitle = computed(
+  () => !props.editingTask || props.povInfo.canEditFullTask || props.povInfo.canEditTitle
 );
 
 watch(
@@ -126,7 +129,7 @@ function submitForm() {
         <div class="flex items-center justify-between border-b border-[#e5ede9] bg-[#f7faf8] px-5 py-4">
           <div>
             <h3 class="text-base font-bold text-[#172b24]">
-              {{ editingTask ? (canEditCoreFields ? `Edit Tugas · ${editingTask.id}` : `Atur Progres · ${editingTask.id}`) : 'Tambah Tugas Baru' }}
+              {{ editingTask ? (canEditCoreFields ? `Edit Tugas · ${editingTask.id}` : `Edit Judul & Progres · ${editingTask.id}`) : 'Tambah Tugas Baru' }}
             </h3>
             <p class="text-xs text-[#5d7169]">
               Dokumen yang sudah diunggah tetap tersimpan saat memperbarui tugas.
@@ -154,7 +157,7 @@ function submitForm() {
             v-if="!canEditCoreFields && editingTask"
             class="rounded-xl bg-[#eef6f2] px-3.5 py-2.5 text-xs text-[#1d5442] ring-1 ring-[#c5ded3]"
           >
-            <strong>Mode {{ povInfo.label }}:</strong> Anda dapat mengatur <strong>Status Progres</strong>, <strong>Kendala/Keterangan</strong>, dan <strong>Upload Dokumen</strong>. Detail tugas &amp; deadline hanya dapat diedit oleh APK.
+            <strong>Mode {{ povInfo.label }}:</strong> Anda dapat mengubah <strong>Judul Tugas</strong>, <strong>Status Progres</strong>, <strong>Kendala/Keterangan</strong>, dan <strong>Upload Dokumen</strong>. Detail PIC, prioritas, deadline, dan penghapusan tugas/dokumen hanya oleh APK.
           </div>
 
           <div>
@@ -163,7 +166,7 @@ function submitForm() {
               v-model="form.name"
               type="text"
               required
-              :disabled="!canEditCoreFields"
+              :disabled="!canEditTitle"
               placeholder="Contoh: Validasi data KPI karyawan pelaksana..."
               class="mt-1.5 w-full rounded-xl border border-[#cfddd6] px-3 py-2 text-sm text-[#172b24] outline-none disabled:bg-[#f3f6f4] disabled:text-[#5c7068] focus:border-[#245447]"
             />
@@ -289,9 +292,11 @@ function submitForm() {
                   {{ attachmentsById[attId]?.name || attId }}
                 </span>
                 <button
+                  v-if="povInfo.canDeleteTask"
                   type="button"
                   @click="emit('removeAttachment', editingTask.id, attId)"
                   class="text-[#b83b35] hover:underline cursor-pointer"
+                  aria-label="Hapus dokumen tersimpan"
                 >
                   <Trash2 class="h-3.5 w-3.5" />
                 </button>
